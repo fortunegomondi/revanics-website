@@ -625,15 +625,12 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             const toast = document.getElementById('waitlist-toast');
             
             const userName = nameInput.value.trim();
-            const userEmail = emailInput.value.trim();
+            const userEmail = emailInput.value.trim().toLowerCase();
 
             if (!userEmail || !userName) return;
 
             submitBtn.disabled = true;
             submitBtn.innerText = 'Submitting...';
-
-            let dbSaved = false;
-            let emailSent = false;
 
             try {
                 // Step A: Save to Supabase Database
@@ -641,13 +638,22 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                     .from('waitlist')
                     .insert([{ email: userEmail, name: userName }]);
 
-                if (!dbError || dbError.code === '23505') {
-                    dbSaved = true;
-                } else {
-                    console.warn('Supabase insert error:', dbError.message);
+                if (dbError) {
+                    // Handle duplicate key error gracefully (PostgreSQL error code 23505)
+                    if (dbError.code === '23505') {
+                        toast.innerHTML = `<i class="fa-solid fa-circle-info"></i><span>You're already registered on the priority waitlist!</span>`;
+                        toast.classList.remove('hidden');
+                        setTimeout(() => {
+                            toast.classList.add('hidden');
+                        }, 5000);
+                        submitBtn.disabled = false;
+                        submitBtn.innerText = 'Join Waitlist';
+                        return;
+                    }
+                    throw dbError;
                 }
 
-                // Step B: Trigger automated confirmation email via EmailJS independently
+                // Step B: Trigger automated confirmation email via EmailJS
                 if (EMAILJS_PUBLIC_KEY) {
                     try {
                         await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
@@ -657,30 +663,28 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                             to_email: userEmail,
                             reply_to: userEmail
                         });
-                        emailSent = true;
                     } catch (mailErr) {
                         console.warn('EmailJS send warning:', mailErr);
                     }
                 }
 
-                // Step C: Fallback local queue + UI feedback so user never hits a dead-end
+                // Step C: Fallback local queue + UI feedback
                 const localQueue = JSON.parse(localStorage.getItem('revanics_waitlist_backup') || '[]');
-                localQueue.push({ name: userName, email: userEmail, timestamp: new Date().toISOString(), synced: dbSaved });
+                localQueue.push({ name: userName, email: userEmail, timestamp: new Date().toISOString(), synced: true });
                 localStorage.setItem('revanics_waitlist_backup', JSON.stringify(localQueue));
 
-                if (dbSaved || emailSent || localQueue.length > 0) {
-                    toast.classList.remove('hidden');
-                    nameInput.value = '';
-                    emailInput.value = '';
-                    setTimeout(() => {
-                        toast.classList.add('hidden');
-                    }, 5000);
-                }
-            } catch (err) {
-                console.error('Waitlist submission failed:', err);
+                toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>You've been added to the priority queue.</span>`;
                 toast.classList.remove('hidden');
                 nameInput.value = '';
                 emailInput.value = '';
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                }, 5000);
+
+            } catch (err) {
+                console.error('Waitlist submission failed:', err);
+                toast.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i><span>Something went wrong. Please try again shortly.</span>`;
+                toast.classList.remove('hidden');
                 setTimeout(() => {
                     toast.classList.add('hidden');
                 }, 5000);
@@ -902,7 +906,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             modal.classList.remove('flex');
         }
 
-        // Backward-compatible alias in case anything calls openLegalOpsModal()
+        // Backward-compatible alias
         function openLegalOpsModal() { openProductModal('legalops'); }
         function closeLegalOpsModal() { closeProductModal(); }
 
