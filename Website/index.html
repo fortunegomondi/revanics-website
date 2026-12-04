@@ -107,7 +107,7 @@
 
             <div class="flex items-center gap-4">
                 <div class="px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-mono font-semibold">
-                    <i class="fa-solid fa-circle text-[8px] animate-pulse mr-1.5"></i>JUNE 20, 2027
+                    <i class="fa-solid fa-circle text-[8px] animate-pulse mr-1.5"></i><span data-launch="upper">JUNE 20, 2027</span>
                 </div>
                 <button id="menu-btn" class="md:hidden text-gray-300 focus:outline-none p-2">
                     <i class="fa-solid fa-bars text-xl"></i>
@@ -133,14 +133,14 @@
             
             <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-borderSubtle bg-cardBg text-xs font-mono text-cyan-400 mb-8 uppercase tracking-widest shadow-inner">
                 <span class="w-2 h-2 rounded-full bg-cyan-400 animate-ping"></span>
-                High-Value Enterprise Platforms
+                <span data-site="hero_badge">High-Value Enterprise Platforms</span>
             </div>
             
             <h1 class="text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight text-white mb-6 leading-tight">
-                Software Engineering for Complex Operations<span class="text-gradient">.</span>
+                <span data-site="hero_title">Software Engineering for Complex Operations</span><span class="text-gradient">.</span>
             </h1>
             
-            <p class="text-lg sm:text-xl text-gray-400 font-light max-w-3xl mx-auto mb-12 leading-relaxed">
+            <p data-site="hero_subtitle" class="text-lg sm:text-xl text-gray-400 font-light max-w-3xl mx-auto mb-12 leading-relaxed">
                 Revanics builds specialized enterprise platforms designed to eliminate operational complexity across regulated markets, financial technology, and critical cloud infrastructure.
             </p>
 
@@ -191,7 +191,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <!-- Product 1: LegalOps -->
-                <div class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="legalops" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl">
@@ -202,14 +202,14 @@
                                 <span class="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">Initial Wedge</span>
                             </div>
                         </div>
-                        <div class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider mb-1">A Complete Legal Practice Management Platform Built for Kenya</div>
-                        <h3 class="text-2xl font-bold text-white mb-3">Revanics LegalOps</h3>
-                        <p class="text-gray-400 text-sm leading-relaxed font-light mb-5">
+                        <div class="text-[11px] font-mono text-cyan-400 uppercase tracking-wider mb-1" data-f="tagline">A Complete Legal Practice Management Platform Built for Kenya</div>
+                        <h3 data-f="title" class="text-2xl font-bold text-white mb-3">Revanics LegalOps</h3>
+                        <p data-f="description" class="text-gray-400 text-sm leading-relaxed font-light mb-5">
                             An integrated legal practice and law-firm management platform purpose-built for advocates and law firms in Kenya. Brings the entire practice into one secure workspace—connecting client onboarding, conflict-of-interest checks, matter management, litigation and court diaries, legal document preparation and review, advocate collaboration, client communication, billing, trust and office accounting, payment collection, and firm administration.
                         </p>
                     </div>
                     <div>
-                        <div class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
+                        <div data-f="tags" class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Matter &amp; Court Diaries</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Trust &amp; Office Accounting</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Conflict Checks &amp; Onboarding</span>
@@ -223,7 +223,7 @@
                 </div>
 
                 <!-- Product 2: KryptoShield -->
-                <div class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="kryptoshield" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
@@ -231,14 +231,14 @@
                             </div>
                             <span class="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20">Data Security</span>
                         </div>
-                        <div class="text-[11px] font-mono text-purple-400 uppercase tracking-wider mb-1">Zero-Knowledge API Privacy &amp; Tokenization Proxy</div>
-                        <h3 class="text-2xl font-bold text-white mb-3">KryptoShield Gateway</h3>
-                        <p class="text-gray-400 text-sm leading-relaxed font-light mb-5">
+                        <div class="text-[11px] font-mono text-purple-400 uppercase tracking-wider mb-1" data-f="tagline">Zero-Knowledge API Privacy &amp; Tokenization Proxy</div>
+                        <h3 data-f="title" class="text-2xl font-bold text-white mb-3">KryptoShield Gateway</h3>
+                        <p data-f="description" class="text-gray-400 text-sm leading-relaxed font-light mb-5">
                             Automated network proxy that inspects API traffic for Personally Identifiable Information (PII) including national IDs and banking details. Replaces sensitive payload data with encrypted tokens while maintaining compliance.
                         </p>
                     </div>
                     <div>
-                        <div class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
+                        <div data-f="tags" class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">PII Tokenization</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">AES-256</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Zero-Knowledge Proxy</span>
@@ -251,7 +251,7 @@
                 </div>
 
                 <!-- Product 3: NexusLink -->
-                <div class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="nexuslink" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-xl">
@@ -259,14 +259,14 @@
                             </div>
                             <span class="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20">Banking Integration</span>
                         </div>
-                        <div class="text-[11px] font-mono text-blue-400 uppercase tracking-wider mb-1">Multi-Core Financial Messaging &amp; Settlement Layer</div>
-                        <h3 class="text-2xl font-bold text-white mb-3">NexusLink</h3>
-                        <p class="text-gray-400 text-sm leading-relaxed font-light mb-5">
+                        <div class="text-[11px] font-mono text-blue-400 uppercase tracking-wider mb-1" data-f="tagline">Multi-Core Financial Messaging &amp; Settlement Layer</div>
+                        <h3 data-f="title" class="text-2xl font-bold text-white mb-3">NexusLink</h3>
+                        <p data-f="description" class="text-gray-400 text-sm leading-relaxed font-light mb-5">
                             Secure messaging and translation layer connecting diverse core banking platforms (such as Temenos T24 and FLEXCUBE). Provides high-speed abstraction, multi-currency processing, and automated fraud/compliance monitoring.
                         </p>
                     </div>
                     <div>
-                        <div class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
+                        <div data-f="tags" class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Core Banking Bridge</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">gRPC Messaging</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Protocol Translation</span>
@@ -279,7 +279,7 @@
                 </div>
 
                 <!-- Product 4: FinOps Engine -->
-                <div class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="finops" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
@@ -287,14 +287,14 @@
                             </div>
                             <span class="text-[10px] font-mono uppercase px-2.5 py-1 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">Cloud Intelligence</span>
                         </div>
-                        <div class="text-[11px] font-mono text-emerald-400 uppercase tracking-wider mb-1">Predictive Cloud &amp; Telco Workload Optimization</div>
-                        <h3 class="text-2xl font-bold text-white mb-3">FinOps Engine</h3>
-                        <p class="text-gray-400 text-sm leading-relaxed font-light mb-5">
+                        <div class="text-[11px] font-mono text-emerald-400 uppercase tracking-wider mb-1" data-f="tagline">Predictive Cloud &amp; Telco Workload Optimization</div>
+                        <h3 data-f="title" class="text-2xl font-bold text-white mb-3">FinOps Engine</h3>
+                        <p data-f="description" class="text-gray-400 text-sm leading-relaxed font-light mb-5">
                             Cloud cost optimization backend built for telecommunications and large enterprise data centers. Connects to multi-cloud setups to predict traffic loads using machine learning and automate workload rightsizing.
                         </p>
                     </div>
                     <div>
-                        <div class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
+                        <div data-f="tags" class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-6">
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Load Prediction</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Multi-Cloud Auto-Scaling</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Cost Anomaly Alerts</span>
@@ -318,7 +318,7 @@
                 <p class="text-gray-400 font-light">Organizations building with Revanics.</p>
             </div>
 
-            <div class="flex flex-wrap items-center justify-center gap-6">
+            <div id="clients-grid" class="flex flex-wrap items-center justify-center gap-6">
                 <!-- Client: Stature -->
                 <div class="w-72 sm:w-80 h-32 bg-cardBg border border-borderSubtle rounded-2xl flex items-center justify-center px-8 py-6 transition-all duration-300 glow-border">
                     <img
@@ -404,61 +404,61 @@
             <div class="text-center max-w-2xl mx-auto mb-20">
                 <span class="text-cyan-400 text-xs font-mono font-semibold tracking-widest uppercase block mb-3">// PRE-LAUNCH MILESTONES</span>
                 <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">Development Phases</h2>
-                <p class="text-gray-400 font-light">Our execution roadmap driving towards official commercial launch on June 20, 2027.</p>
+                <p class="text-gray-400 font-light">Our execution roadmap driving towards official commercial launch on <span data-launch="date">June 20, 2027</span>.</p>
             </div>
 
             <!-- Timeline Container -->
             <div class="relative border-l border-borderSubtle ml-4 sm:ml-36 space-y-12">
                 
                 <!-- Phase 1 -->
-                <div class="relative pl-8 sm:pl-12 group">
+                <div data-phase="0" class="relative pl-8 sm:pl-12 group">
                     <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-cyan-400 border-4 border-darkBg"></div>
-                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-semibold text-cyan-400 uppercase tracking-wider mb-2 sm:mb-0">
+                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-semibold text-cyan-400 uppercase tracking-wider mb-2 sm:mb-0" data-f="label">
                         Phase 01
                     </div>
                     <div class="bg-cardBg border border-borderSubtle p-6 rounded-xl">
-                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-2">COMPLETE</div>
-                        <h3 class="text-lg font-bold text-white mb-2">Architectural Specification</h3>
-                        <p class="text-gray-400 text-sm font-light">Finalized core security whitepapers, system benchmarking models, and foundational microservices design.</p>
+                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 mb-2" data-f="status">COMPLETE</div>
+                        <h3 data-f="title" class="text-lg font-bold text-white mb-2">Architectural Specification</h3>
+                        <p data-f="body" class="text-gray-400 text-sm font-light">Finalized core security whitepapers, system benchmarking models, and foundational microservices design.</p>
                     </div>
                 </div>
 
                 <!-- Phase 2 -->
-                <div class="relative pl-8 sm:pl-12 group">
+                <div data-phase="1" class="relative pl-8 sm:pl-12 group">
                     <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-blue-500 border-4 border-darkBg"></div>
-                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-semibold text-blue-400 uppercase tracking-wider mb-2 sm:mb-0">
+                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-semibold text-blue-400 uppercase tracking-wider mb-2 sm:mb-0" data-f="label">
                         Phase 02
                     </div>
                     <div class="bg-cardBg border border-borderSubtle p-6 rounded-xl">
-                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-2">IN PROGRESS</div>
-                        <h3 class="text-lg font-bold text-white mb-2">Alpha Testing & Private Sandbox</h3>
-                        <p class="text-gray-400 text-sm font-light">Executing closed alpha testing of Revanics LegalOps and KryptoShield tokenization proxies with early partners.</p>
+                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/20 mb-2" data-f="status">IN PROGRESS</div>
+                        <h3 data-f="title" class="text-lg font-bold text-white mb-2">Alpha Testing & Private Sandbox</h3>
+                        <p data-f="body" class="text-gray-400 text-sm font-light">Executing closed alpha testing of Revanics LegalOps and KryptoShield tokenization proxies with early partners.</p>
                     </div>
                 </div>
 
                 <!-- Phase 3 -->
-                <div class="relative pl-8 sm:pl-12 group">
+                <div data-phase="2" class="relative pl-8 sm:pl-12 group">
                     <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-purple-500 border-4 border-darkBg"></div>
-                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-semibold text-purple-400 uppercase tracking-wider mb-2 sm:mb-0">
+                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-semibold text-purple-400 uppercase tracking-wider mb-2 sm:mb-0" data-f="label">
                         Phase 03
                     </div>
                     <div class="bg-cardBg border border-borderSubtle p-6 rounded-xl">
-                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 mb-2">UPCOMING</div>
-                        <h3 class="text-lg font-bold text-white mb-2">SDK & Developer Preview</h3>
-                        <p class="text-gray-400 text-sm font-light">Releasing early integration SDKs and documentation for financial and enterprise systems integrators.</p>
+                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-purple-500/10 text-purple-400 border border-purple-500/20 mb-2" data-f="status">UPCOMING</div>
+                        <h3 data-f="title" class="text-lg font-bold text-white mb-2">SDK & Developer Preview</h3>
+                        <p data-f="body" class="text-gray-400 text-sm font-light">Releasing early integration SDKs and documentation for financial and enterprise systems integrators.</p>
                     </div>
                 </div>
 
                 <!-- Phase 4 (June 20, 2027) -->
-                <div class="relative pl-8 sm:pl-12 group">
+                <div data-phase="3" class="relative pl-8 sm:pl-12 group">
                     <div class="absolute -left-[9px] top-1.5 w-4 h-4 rounded-full bg-emerald-400 border-4 border-darkBg animate-pulse"></div>
-                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider mb-2 sm:mb-0">
+                    <div class="sm:absolute sm:-left-36 sm:top-1 text-xs font-mono font-bold text-emerald-400 uppercase tracking-wider mb-2 sm:mb-0" data-f="label">
                         June 20, 2027
                     </div>
                     <div class="bg-cardBg border border-cyan-500/40 p-6 rounded-xl shadow-lg shadow-cyan-500/5">
-                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2">FINAL TARGET</div>
-                        <h3 class="text-lg font-bold text-white mb-2">Global Commercial Launch</h3>
-                        <p class="text-gray-400 text-sm font-light">Official deployment of the commercial suite across law societies, financial technology firms, and enterprises.</p>
+                        <div class="inline-block text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 mb-2" data-f="status">FINAL TARGET</div>
+                        <h3 data-f="title" class="text-lg font-bold text-white mb-2">Global Commercial Launch</h3>
+                        <p data-f="body" class="text-gray-400 text-sm font-light">Official deployment of the commercial suite across law societies, financial technology firms, and enterprises.</p>
                     </div>
                 </div>
 
@@ -475,14 +475,14 @@
                 <p class="text-gray-400 font-light text-sm">Everything you need to know about our enterprise platforms, architecture, and security.</p>
             </div>
 
-            <div class="space-y-4">
+            <div id="faq-list" class="space-y-4">
                 <div class="bg-cardBg border border-borderSubtle rounded-xl p-6 transition-colors">
                     <h3 class="text-white font-semibold text-base mb-2">What security standards do Revanics platforms adhere to?</h3>
                     <p class="text-gray-400 text-sm font-light leading-relaxed">Our infrastructure utilizes AES-256-GCM encryption, hardware security modules (HSMs) for key storage, and strict multi-tenant isolation per schema to guarantee zero-trust enterprise compliance.</p>
                 </div>
                 <div class="bg-cardBg border border-borderSubtle rounded-xl p-6 transition-colors">
                     <h3 class="text-white font-semibold text-base mb-2">When does official commercial deployment go live?</h3>
-                    <p class="text-gray-400 text-sm font-light leading-relaxed">Our official target commercial deployment date is set for **June 20, 2027**. Early access waitlist members receive sandbox credentials during our rolling alpha and beta phases.</p>
+                    <p class="text-gray-400 text-sm font-light leading-relaxed">Our official target commercial deployment date is set for <strong class="text-gray-200 font-medium">June 20, 2027</strong>. Early access waitlist members receive sandbox credentials during our rolling alpha and beta phases.</p>
                 </div>
                 <div class="bg-cardBg border border-borderSubtle rounded-xl p-6 transition-colors">
                     <h3 class="text-white font-semibold text-base mb-2">How can enterprises request a private pilot?</h3>
@@ -532,7 +532,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
     <section id="waitlist" class="py-28 px-6 border-t border-borderSubtle bg-darkBg relative z-10">
         <div class="max-w-3xl mx-auto text-center">
             <span class="text-cyan-400 text-xs font-mono font-semibold tracking-widest uppercase block mb-3">// EARLY ACCESS</span>
-            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">Request Access for 2027</h2>
+            <h2 class="text-3xl sm:text-5xl font-bold tracking-tight text-white mb-4">Request Access for <span data-launch="year">2027</span></h2>
             <p class="text-gray-400 font-light mb-10 max-w-xl mx-auto">
                 Join the priority waitlist to receive technical updates, platform documentation, and early sandbox access.
             </p>
@@ -573,8 +573,8 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 <h3 class="text-2xl font-bold text-white mb-2">Inquiries & Partnerships</h3>
                 <p class="text-gray-400 text-sm font-light">For pilot inquiries, enterprise integrations, or technical documentation access.</p>
             </div>
-            <a href="mailto:masterinvention2020@gmail.com" class="px-6 py-3 bg-cardBg border border-borderSubtle hover:border-gray-500 text-gray-300 hover:text-white rounded-full text-sm font-medium transition-colors">
-                masterinvention2020@gmail.com
+            <a data-contact-link href="mailto:masterinvention2020@gmail.com" class="px-6 py-3 bg-cardBg border border-borderSubtle hover:border-gray-500 text-gray-300 hover:text-white rounded-full text-sm font-medium transition-colors">
+                <span data-contact-text>masterinvention2020@gmail.com</span>
             </a>
         </div>
     </section>
@@ -586,7 +586,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 <div class="inline-flex items-center justify-center">
                     <img src="logo.png" alt="Revanics Logo" class="h-5 w-auto object-contain filter invert mix-blend-screen">
                 </div>
-                <span>— Official Deployment June 20, 2027</span>
+                <span>— Official Deployment <span data-launch="date">June 20, 2027</span></span>
             </div>
             <p>&copy; Revanics Tech Inc. All rights reserved.</p>
         </div>
@@ -613,7 +613,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
         })();
 
         // --- 2. COUNTDOWN TIMER ---
-        const launchDate = new Date('June 20, 2027 00:00:00').getTime();
+        let launchDate = new Date('2027-06-20T00:00:00+03:00').getTime();
 
         function updateCountdown() {
             const now = new Date().getTime();
@@ -951,6 +951,135 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') closeProductModal();
         });
+    </script>
+    <!-- Site content from Supabase (edited in admin.html). If it can't load, the text already on the page stays. -->
+    <script>
+        (function () {
+            const TZ = 'Africa/Nairobi';
+            const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const safeUrl = (u) => {
+                const s = String(u || '').trim();
+                if (!s) return '';
+                if (/^(https?:)?\/\//i.test(s) || /^[\w\-./]+$/.test(s)) return s;
+                return '';
+            };
+            let launchText = 'June 20, 2027';
+            let contactEmail = 'masterinvention2020@gmail.com';
+
+            function fill(text) {
+                // escape first, then swap in the date and a clickable contact email
+                return esc(text)
+                    .replaceAll('{launch_date}', `<strong class="text-gray-200 font-medium">${esc(launchText)}</strong>`)
+                    .replaceAll('{contact_email}', esc(contactEmail))
+                    .replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, (m) => `<a href="mailto:${m}" class="text-cyan-400 hover:underline">${m}</a>`);
+            }
+            const plain = (text) => String(text ?? '').replaceAll('{launch_date}', launchText).replaceAll('{contact_email}', contactEmail);
+
+            function applySettings(st) {
+                if (!st) return;
+                if (st.launch_at) {
+                    const d = new Date(st.launch_at);
+                    if (!isNaN(d)) {
+                        launchDate = d.getTime();
+                        if (typeof updateCountdown === 'function') updateCountdown();
+                        launchText = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
+                        const year = d.toLocaleDateString('en-US', { year: 'numeric', timeZone: TZ });
+                        document.querySelectorAll('[data-launch="date"]').forEach((el) => (el.textContent = launchText));
+                        document.querySelectorAll('[data-launch="upper"]').forEach((el) => (el.textContent = launchText.toUpperCase()));
+                        document.querySelectorAll('[data-launch="year"]').forEach((el) => (el.textContent = year));
+                    }
+                }
+                if (st.contact_email) {
+                    contactEmail = st.contact_email;
+                    document.querySelectorAll('[data-contact-link]').forEach((el) => (el.href = 'mailto:' + contactEmail));
+                    document.querySelectorAll('[data-contact-text]').forEach((el) => (el.textContent = contactEmail));
+                }
+                ['hero_badge', 'hero_title', 'hero_subtitle'].forEach((k) => {
+                    if (st[k]) document.querySelectorAll(`[data-site="${k}"]`).forEach((el) => (el.textContent = st[k]));
+                });
+                if (Array.isArray(st.roadmap)) {
+                    st.roadmap.forEach((ph, i) => {
+                        const box = document.querySelector(`[data-phase="${i}"]`);
+                        if (!box || !ph) return;
+                        const set = (f, v, upper) => {
+                            const el = box.querySelector(`[data-f="${f}"]`);
+                            if (el && v != null && v !== '') el.textContent = upper ? plain(v).toUpperCase() : plain(v);
+                        };
+                        set('label', ph.label);
+                        set('status', ph.status, true);
+                        set('title', ph.title);
+                        set('body', ph.body);
+                    });
+                }
+            }
+
+            function applyProducts(rows) {
+                if (!rows) return;
+                const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
+                document.querySelectorAll('[data-product]').forEach((card) => {
+                    const p = byKey[card.dataset.product];
+                    if (!p) { card.style.display = 'none'; return; } // hidden in admin
+                    card.style.display = '';
+                    const set = (f, v) => { const el = card.querySelector(`[data-f="${f}"]`); if (el && v) el.textContent = v; };
+                    set('tagline', p.tagline);
+                    set('title', p.title);
+                    set('description', p.description);
+                    const tags = card.querySelector('[data-f="tags"]');
+                    if (tags && Array.isArray(p.tags)) {
+                        tags.innerHTML = p.tags.filter(Boolean).map((t) =>
+                            `<span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">${esc(t)}</span>`).join('');
+                    }
+                });
+            }
+
+            function applyClients(rows) {
+                const grid = document.getElementById('clients-grid');
+                if (!grid || !rows) return;
+                document.getElementById('clients').style.display = rows.length ? '' : 'none';
+                grid.innerHTML = rows.map((c) => {
+                    const logo = safeUrl(c.logo_url);
+                    const style = c.logo_style === 'screen' ? 'mix-blend-mode:screen;'
+                        : c.logo_style === 'invert' ? 'filter:invert(1);' : '';
+                    const inner = logo
+                        ? `<img src="${esc(logo)}" alt="${esc(c.name)} logo" loading="lazy" style="${style}"
+                               class="max-h-full w-full h-auto object-contain opacity-90 hover:opacity-100 transition-opacity"
+                               onerror="this.style.display='none'; this.nextElementSibling.classList.remove('hidden');">
+                           <span class="hidden text-xl font-bold tracking-tight text-white text-center">${esc(c.name)}</span>`
+                        : `<span class="text-xl font-bold tracking-tight text-white text-center">${esc(c.name)}</span>`;
+                    const site = safeUrl(c.website);
+                    const tag = site ? 'a' : 'div';
+                    const link = site ? ` href="${esc(site)}" target="_blank" rel="noopener" title="${esc(c.name)}"` : '';
+                    return `<${tag}${link} class="w-72 sm:w-80 h-32 bg-cardBg border border-borderSubtle rounded-2xl flex items-center justify-center px-8 py-6 transition-all duration-300 glow-border">${inner}</${tag}>`;
+                }).join('');
+            }
+
+            function applyFaqs(rows) {
+                const list = document.getElementById('faq-list');
+                if (!list || !rows) return;
+                list.innerHTML = rows.map((f) => `
+                    <div class="bg-cardBg border border-borderSubtle rounded-xl p-6 transition-colors">
+                        <h3 class="text-white font-semibold text-base mb-2">${esc(plain(f.question))}</h3>
+                        <p class="text-gray-400 text-sm font-light leading-relaxed">${fill(f.answer)}</p>
+                    </div>`).join('');
+            }
+
+            async function loadSiteContent() {
+                if (typeof _supabase === 'undefined') return;
+                const [st, pr, cl, fq] = await Promise.all([
+                    _supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
+                    _supabase.from('products').select('*').eq('visible', true).order('sort_order'),
+                    _supabase.from('clients').select('*').eq('visible', true).order('sort_order'),
+                    _supabase.from('faqs').select('*').eq('visible', true).order('sort_order'),
+                ]);
+                // each part only changes the page if it loaded without an error
+                if (!st.error) applySettings(st.data);
+                if (!pr.error && pr.data && pr.data.length) applyProducts(pr.data);
+                if (!cl.error) applyClients(cl.data);
+                if (!fq.error) applyFaqs(fq.data);
+            }
+
+            loadSiteContent().catch((e) => console.warn('Site content not loaded; showing built-in text.', e));
+        })();
     </script>
 </body>
 </html>
