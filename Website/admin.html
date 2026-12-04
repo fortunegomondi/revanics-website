@@ -189,6 +189,7 @@ const LOGO_BUCKET = 'client-logos';
 
 // read the reset-link marker before Supabase tidies up the address bar
 const IS_RECOVERY = /type=recovery/.test(location.hash + location.search);
+const IS_INVITE = /type=invite/.test(location.hash + location.search);
 const LINK_ERROR = new URLSearchParams(location.hash.slice(1)).get('error_description');
 
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
@@ -199,7 +200,7 @@ const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '
 const state = {
   user: null,
   view: 'overview',
-  waitlist: [], settings: null, clients: [], faqs: [], products: [],
+  waitlist: [], settings: null, clients: [], faqs: [], products: [], team: [],
   errors: {},
   wlQuery: '', wlStatus: 'all',
   editClient: null,          // null = adding, otherwise the client id being edited
@@ -213,6 +214,7 @@ const VIEWS = [
   ['products', 'Products'],
   ['faq', 'FAQ'],
   ['settings', 'Site settings'],
+  ['team', 'Admins'],
 ];
 const STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['invited', 'Invited'], ['archived', 'Archived']];
 
@@ -291,6 +293,13 @@ function showAuth(mode, opt = {}) {
         <label for="rs-2">Repeat it</label><input id="rs-2" type="password" autocomplete="new-password" required minlength="8">
         <button class="btn full" type="submit">Save password</button>
       </form>${msg}`,
+    welcome: `<p class="kicker">Welcome</p><h1>${opt.name ? `Hi ${esc(opt.name.split(' ')[0])}, set` : 'Set'} your password</h1>
+      <p class="sub">You've been added as an admin of the Revanics website${opt.email ? ` as <b>${esc(opt.email)}</b>` : ''}. Choose a password to finish. At least 8 characters.</p>
+      <form id="f-reset" data-welcome="1" novalidate>
+        <label for="rs-1">New password</label><input id="rs-1" type="password" autocomplete="new-password" required minlength="8">
+        <label for="rs-2">Repeat it</label><input id="rs-2" type="password" autocomplete="new-password" required minlength="8">
+        <button class="btn full" type="submit">Save password and continue</button>
+      </form>${msg}`,
     denied: `<p class="kicker">Admin</p><h1>No admin access</h1><p class="sub"><b>${esc(opt.email)}</b> is signed in, but it isn't on the admin list.</p>
       <p class="hint">To allow it, run this in Supabase → SQL Editor:<br><code>insert into admins (email) values ('${esc(opt.email)}');</code></p>
       <button class="btn ghost full" type="button" data-auth="signout">Sign out</button>`,
@@ -329,19 +338,23 @@ $('#auth').addEventListener('submit', async (e) => {
     showAuth('sent', { email });
   }
   if (f.id === 'f-reset') {
+    const view = f.dataset.welcome ? 'welcome' : 'reset';
+    const keep = { email: welcomeFor.email, name: welcomeFor.name };
     const p1 = $('#rs-1').value, p2 = $('#rs-2').value;
-    if (p1.length < 8) return showAuth('reset', { msg: 'Use at least 8 characters.' });
-    if (p1 !== p2) return showAuth('reset', { msg: "The two passwords don't match." });
+    if (p1.length < 8) return showAuth(view, { ...keep, msg: 'Use at least 8 characters.' });
+    if (p1 !== p2) return showAuth(view, { ...keep, msg: "The two passwords don't match." });
     busy(btn, true);
     const { data, error } = await sb.auth.updateUser({ password: p1 });
-    if (error) return showAuth('reset', { msg: error.message });
+    if (error) return showAuth(view, { ...keep, msg: error.message });
+    await sb.rpc('mark_password_set'); // records that this admin has finished setting up
     history.replaceState(null, '', location.pathname);
-    toast('Password saved');
-    enter(data.user);
+    toast(view === 'welcome' ? 'Password saved. Welcome aboard.' : 'Password saved');
+    enter(data.user, true);
   }
 });
 
-async function enter(user) {
+let welcomeFor = {};
+async function enter(user, passwordJustSet = false) {
   showAuth('loading');
   const { data: ok, error } = await sb.rpc('is_admin');
   if (error) {
@@ -350,6 +363,14 @@ async function enter(user) {
   }
   if (!ok) return showAuth('denied', { email: user.email });
   state.user = user;
+  await loadTeam();
+  const me = state.team.find((a) => a.email === (user.email || '').toLowerCase());
+  state.me = me || null;
+  if (me && !me.password_set_at && !passwordJustSet) {
+    // opened an invite link earlier but never chose a password
+    welcomeFor = { email: me.email, name: me.name || user.user_metadata?.name || '' };
+    return showAuth('welcome', welcomeFor);
+  }
   openApp();
 }
 
@@ -376,6 +397,11 @@ async function loadList(table, key) {
   state.errors[key] = r.error || null;
   state[key] = r.data || [];
 }
+async function loadTeam() {
+  const r = await sb.rpc('admin_team');
+  state.errors.team = r.error || null;
+  state.team = r.data || [];
+}
 const loadClients = () => loadList('clients', 'clients');
 const loadFaqs = () => loadList('faqs', 'faqs');
 const loadProducts = () => loadList('products', 'products');
@@ -383,7 +409,7 @@ const loadProducts = () => loadList('products', 'products');
 async function openApp() {
   $('#auth').hidden = true;
   $('#app').hidden = false;
-  $('#who').textContent = state.user.email;
+  $('#who').textContent = state.me?.name ? `${state.me.name} · ${state.user.email}` : state.user.email;
   state.view = viewFromHash();
   renderRail();
   $('#pane').innerHTML = `<p class="muted"><span class="spin"></span>&nbsp; Loading…</p>`;
@@ -405,7 +431,7 @@ function go(view) {
 }
 function renderRail() {
   $('#rail').innerHTML = VIEWS.map(([k, label]) => {
-    const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : null;
+    const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : k === 'team' ? state.team.length : null;
     return `<button type="button" data-go="${k}"${state.view === k ? ' aria-current="page"' : ''}><span>${label}</span>${n != null && state.user && !state.errors[k === 'faq' ? 'faqs' : k] ? `<span class="count">${n}</span>` : ''}</button>`;
   }).join('');
 }
@@ -420,7 +446,7 @@ function setupWarning(key, what) {
 
 function render() {
   renderRail();
-  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings }[state.view];
+  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam }[state.view];
   $('#pane').innerHTML = v();
   if (state.view === 'waitlist') renderWlRows();
   if (state.view === 'clients') updateClientPreview();
@@ -800,6 +826,65 @@ async function saveSettings(btn) {
   await loadSettings(); render();
 }
 
+/* ---------------- Admins (team) ---------------- */
+function teamStatus(a) {
+  if (a.password_set_at) return `<span class="pill on">Active</span><br><span class="muted" style="font-size:12.5px">${a.last_sign_in_at ? 'Last signed in ' + esc(fmtDate(a.last_sign_in_at)) : 'Not signed in yet'}</span>`;
+  return `<span class="pill">Invite sent</span><br><span class="muted" style="font-size:12.5px">${a.invited_at ? esc(fmtDate(a.invited_at)) : ''}${a.invited_by ? ' by ' + esc(a.invited_by) : ''}</span>`;
+}
+function vTeam() {
+  const me = (state.user?.email || '').toLowerCase();
+  const list = state.team;
+  const setup = state.errors.team
+    ? (/admin_team/.test(state.errors.team.message || '') || missingTable(state.errors.team) || state.errors.team.code === 'PGRST202'
+        ? `<div class="flash">Admin invites aren't set up yet. Run <code>supabase-admin-team.sql</code> in Supabase → SQL Editor and deploy the <code>invite-admin</code> Edge Function, then reload this page.</div>`
+        : `<div class="flash bad">Couldn't load the admin list: ${esc(state.errors.team.message)}</div>`)
+    : '';
+  return `
+    <p class="kicker">Admins</p>
+    <h1>Admins</h1>
+    <p class="lead">People who can sign in here. Invite someone and they get an email with a link to choose their own password. Removing an admin also deletes their login.</p>
+    ${setup}
+    <div class="tblwrap">${list.length ? `<table class="tbl stack"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>
+      ${list.map((a) => `<tr>
+        <td data-l="Name"><b>${esc(a.name || '—')}</b>${a.email === me ? ' <span class="muted" style="font-size:12.5px">(you)</span>' : ''}</td>
+        <td data-l="Email"><a href="mailto:${esc(a.email)}">${esc(a.email)}</a></td>
+        <td data-l="Status">${teamStatus(a)}</td>
+        <td class="n">${a.email === me ? '' : `${a.password_set_at ? '' : `<button class="lnk" type="button" data-act="team-resend" data-email="${esc(a.email)}">Resend invite</button> &nbsp; `}<button class="lnk danger" type="button" data-act="team-remove" data-email="${esc(a.email)}">Remove</button>`}</td>
+      </tr>`).join('')}</tbody></table>` : `<p class="empty">${state.errors.team ? 'The admin list will show here once invites are set up.' : 'No admins found.'}</p>`}</div>
+
+    <h2>Invite an admin</h2>
+    <form class="panel" id="f-invite" novalidate>
+      <div class="g2">
+        <div><label for="inv-name" style="margin-top:0">Full name</label><input id="inv-name" required autocomplete="off" placeholder="e.g. Wanjiru Kamau"></div>
+        <div><label for="inv-email" style="margin-top:0">Email</label><input id="inv-email" type="email" required autocomplete="off" placeholder="name@company.com"></div>
+      </div>
+      <p class="hint">They'll get an email from Supabase with a link. The link opens this page, where they choose their password. If the link expires, use "Resend invite".</p>
+      <div class="acts"><button class="btn" type="submit">Send invite</button></div>
+    </form>`;
+}
+async function teamCall(body) {
+  const { data, error } = await sb.functions.invoke('invite-admin', {
+    body: { ...body, redirectTo: location.origin + location.pathname },
+  });
+  if (!error) return data;
+  let msg = error.message;
+  try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {}
+  if (/Failed to send a request|not found|404/i.test(msg)) msg = "The invite-admin Edge Function isn't deployed yet. See the setup steps.";
+  throw new Error(msg);
+}
+async function sendInvite(btn) {
+  const name = $('#inv-name').value.trim(), email = $('#inv-email').value.trim().toLowerCase();
+  if (!name) return toast("Enter the person's name.", 'bad');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter a valid email address.', 'bad');
+  if (state.team.some((a) => a.email === email && a.password_set_at)) return toast(`${email} is already an admin.`, 'bad');
+  busy(btn, true, 'Sending…');
+  try {
+    const r = await teamCall({ action: 'invite', name, email });
+    toast(r?.sent === 'reset' ? `${email} already had a login, so we sent a set-password link` : `Invite sent to ${email}`);
+    await loadTeam(); render();
+  } catch (e) { busy(btn, false); toast(e.message, 'bad'); }
+}
+
 /* ---------------- one set of listeners for the work area ---------------- */
 const pane = $('#pane');
 
@@ -841,6 +926,19 @@ pane.addEventListener('click', async (e) => {
     if (state.editClient === id) state.editClient = null;
     toast(`${c.name} deleted`);
     await loadClients(); render();
+  }
+
+  if (act === 'team-resend') {
+    busy(b, true, 'Sending…');
+    try { await teamCall({ action: 'resend', email: b.dataset.email }); toast(`New invite sent to ${b.dataset.email}`); await loadTeam(); render(); }
+    catch (err) { busy(b, false); toast(err.message, 'bad'); }
+  }
+  if (act === 'team-remove') {
+    const email = b.dataset.email;
+    if (!confirm(`Remove ${email} as an admin? Their login is deleted and they can no longer sign in.`)) return;
+    busy(b, true, 'Removing…');
+    try { await teamCall({ action: 'remove', email }); toast(`${email} removed`); await loadTeam(); render(); }
+    catch (err) { busy(b, false); toast(err.message, 'bad'); }
   }
 
   if (act === 'faq-move') move('faqs', 'faqs', id, +b.dataset.dir);
@@ -887,6 +985,7 @@ pane.addEventListener('submit', (e) => {
   if (f.id === 'f-client') saveClient(btn);
   else if (f.id === 'f-settings') saveSettings(btn);
   else if (f.id === 'f-faq-new') saveFaq(f, btn, true);
+  else if (f.id === 'f-invite') sendInvite(btn);
   else if (f.dataset.faq) saveFaq(f, btn, false);
   else if (f.dataset.product) saveProduct(f, btn);
 });
@@ -903,6 +1002,10 @@ sb.auth.onAuthStateChange((event) => {
   if (LINK_ERROR) {
     history.replaceState(null, '', location.pathname);
     return showAuth('signin', { msg: LINK_ERROR + ' Request a new link if you need one.' });
+  }
+  if (IS_INVITE) {
+    if (!session) return showAuth('signin', { msg: 'That invite link has expired or was already used. Ask an admin to resend your invite.' });
+    return enter(session.user);
   }
   if (recovering) return session ? showAuth('reset') : showAuth('forgot', { msg: 'That reset link has expired. Send yourself a new one.' });
   if (!session) return showAuth('signin');
