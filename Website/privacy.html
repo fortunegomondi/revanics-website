@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Privacy policy — Revanics</title>
+    <meta name="description" content="How Revanics collects, uses and protects personal data under the Kenya Data Protection Act, 2019.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Privacy policy — Revanics">
+    <meta property="og:description" content="How Revanics collects, uses and protects personal data under the Kenya Data Protection Act, 2019.">
+    <meta property="og:image" content="https://revanics.vercel.app/og-image.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+    <link rel="stylesheet" href="styles.css?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #050508; color: #f3f4f6; overflow-x: hidden; }
+        .glow-border:hover { box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); border-color: rgba(0, 242, 254, 0.4); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050508; }
+        ::-webkit-scrollbar-thumb { background: #1e202d; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-100 antialiased selection:bg-cyan-500 selection:text-black">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-full focus:bg-cyan-400 focus:text-black focus:text-sm focus:font-semibold">Skip to content</a>
+
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent blur-3xl pointer-events-none z-0"></div>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-darkBg/80 backdrop-blur-xl border-b border-borderSubtle" aria-label="Main">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="./" class="flex items-center gap-2 group" aria-label="Revanics home">
+                <div class="inline-flex items-center justify-center">
+                    <img src="logo.png" alt="Revanics" class="h-8 w-auto object-contain filter invert mix-blend-screen">
+                </div>
+            </a>
+
+            <div class="hidden lg:flex items-center space-x-7 text-sm font-medium text-gray-400">
+                <a href="./#solutions" class="hover:text-cyan-400 transition-colors">Solutions</a>
+                <a href="./#clients" class="hover:text-cyan-400 transition-colors">Clients</a>
+                <a href="./#stack" class="hover:text-cyan-400 transition-colors">Architecture</a>
+                <a href="./#roadmap" class="hover:text-cyan-400 transition-colors">Roadmap</a>
+                <a href="news.html" class="hover:text-cyan-400 transition-colors">News</a>
+                <a href="./#faq" class="hover:text-cyan-400 transition-colors">FAQ</a>
+                <a href="./#waitlist" class="hover:text-cyan-400 transition-colors">Early Access</a>
+                <a href="./#press" class="hover:text-cyan-400 transition-colors">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-mono font-semibold">
+                    <i class="fa-solid fa-circle text-[8px] animate-pulse mr-1.5" aria-hidden="true"></i><span data-launch="upper">JUNE 20, 2027</span>
+                </div>
+                <button id="menu-btn" type="button" class="lg:hidden text-gray-300 p-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-b border-borderSubtle px-6 py-6 space-y-4">
+            <a href="./#solutions" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Solutions</a>
+            <a href="./#clients" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Clients</a>
+            <a href="./#stack" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Architecture</a>
+            <a href="./#roadmap" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Roadmap</a>
+            <a href="news.html" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">News</a>
+            <a href="./#faq" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">FAQ</a>
+            <a href="./#waitlist" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Early Access</a>
+            <a href="./#press" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Contact</a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1" class="outline-none relative z-10 pt-36 pb-28 px-6">
+        <article class="max-w-3xl mx-auto text-gray-300 font-light leading-relaxed">
+            <span class="text-cyan-400 text-xs font-mono font-semibold tracking-widest uppercase block mb-3">// PRIVACY</span>
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">Privacy policy</h1>
+            <p class="text-sm font-mono text-gray-500 mb-10">Last updated 5 December 2026</p>
+
+            <p class="my-4">This policy explains what personal data <span data-company-name>Revanics Tech Inc.</span> ("Revanics", "we") collects through this website, why, who we share it with, how long we keep it, and the rights you have under Kenya's Data Protection Act, 2019.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">1. Who we are</h2>
+            <p class="my-4"><span data-company-name>Revanics Tech Inc.</span> is based in <span data-company-location>Nairobi, Kenya</span>. For anything about your personal data, email <a data-contact-link href="mailto:masterinvention2020@gmail.com" class="text-cyan-400 underline underline-offset-2"><span data-contact-text>masterinvention2020@gmail.com</span></a>.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">2. What we collect</h2>
+            <ul class="list-disc pl-6 space-y-2 my-4 marker:text-cyan-400">
+                <li><strong class="text-white font-semibold">Waitlist:</strong> your name, email address, company (optional), the product you are interested in (optional), and when you gave consent.</li>
+                <li><strong class="text-white font-semibold">Enquiries:</strong> your name, email address, company, role, the product you asked about, your message, and when you gave consent. We also keep the replies we send you.</li>
+                <li><strong class="text-white font-semibold">Email preferences:</strong> whether you have unsubscribed from our update emails.</li>
+            </ul>
+            <p class="my-4">We do not use advertising or analytics cookies. If you close the announcement bar, your browser remembers that for the current visit only.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">3. Why we use it</h2>
+            <ul class="list-disc pl-6 space-y-2 my-4 marker:text-cyan-400">
+                <li>To send you early-access news and product updates you asked for (based on your consent).</li>
+                <li>To reply to your enquiry and discuss a pilot or partnership (based on your consent and the steps you asked us to take).</li>
+                <li>To keep the website and our records secure.</li>
+            </ul>
+            <p class="my-4">We do not sell your personal data or use it for automated decisions about you.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">4. Who we share it with</h2>
+            <p class="my-4">We use these service providers to run the website. They process data on our behalf and only for these purposes:</p>
+            <ul class="list-disc pl-6 space-y-2 my-4 marker:text-cyan-400">
+                <li><strong class="text-white font-semibold">Supabase</strong>: stores waitlist sign-ups, enquiries and website content, and handles admin sign-in.</li>
+                <li><strong class="text-white font-semibold">Vercel</strong>: hosts the website.</li>
+                <li><strong class="text-white font-semibold">Brevo</strong>: sends our update emails, replies to enquiries and internal alerts.</li>
+                <li><strong class="text-white font-semibold">EmailJS and Google (Gmail)</strong>: send the confirmation email when you join the waitlist, and account emails for our admin team.</li>
+                <li><strong class="text-white font-semibold">Google Fonts, cdnjs and jsDelivr</strong>: deliver fonts and code libraries; they receive your IP address when the page loads.</li>
+            </ul>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">5. Storage outside Kenya</h2>
+            <p class="my-4">Some of these providers store or process data outside Kenya. We transfer your data to them on the basis of the consent you give in our forms, and we choose providers that apply recognised security safeguards.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">6. How long we keep it</h2>
+            <ul class="list-disc pl-6 space-y-2 my-4 marker:text-cyan-400">
+                <li>Waitlist details: until 12 months after our commercial launch, or sooner if you ask us to delete them. Unsubscribing stops our emails straight away.</li>
+                <li>Enquiries and our replies: up to 24 months after our last contact with you.</li>
+            </ul>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">7. Your rights</h2>
+            <p class="my-4">Under the Data Protection Act, 2019 you can ask us to:</p>
+            <ul class="list-disc pl-6 space-y-2 my-4 marker:text-cyan-400">
+                <li>tell you how your data is used, and give you a copy of it;</li>
+                <li>correct data that is wrong or misleading;</li>
+                <li>delete your data;</li>
+                <li>stop using it, including for update emails (or use the unsubscribe link in any email);</li>
+                <li>withdraw your consent at any time.</li>
+            </ul>
+            <p class="my-4">Email <a data-contact-link href="mailto:masterinvention2020@gmail.com" class="text-cyan-400 underline underline-offset-2"><span data-contact-text>masterinvention2020@gmail.com</span></a> and we will respond promptly. We may ask you to confirm your identity first.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">8. Security</h2>
+            <p class="my-4">Only authorised Revanics staff can see your data, each with their own login. Data is sent over encrypted connections, and access rules in our database stop the public website from reading it.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">9. Complaints</h2>
+            <p class="my-4">If you are unhappy with how we handle your data, please contact us first. You can also complain to the Office of the Data Protection Commissioner (ODPC) at <a href="https://www.odpc.go.ke" target="_blank" rel="noopener" class="text-cyan-400 underline underline-offset-2">www.odpc.go.ke</a>.</p>
+
+            <h2 class="text-xl sm:text-2xl font-bold text-white mt-12 mb-4">10. Changes</h2>
+            <p class="my-4">We will update this page if our practices change, and change the date at the top.</p>
+        </article>
+    </main>
+
+    <!-- Footer (company details come from admin -> Site settings) -->
+    <footer class="pt-16 pb-10 px-6 border-t border-borderSubtle bg-darkBg text-sm text-gray-400 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
+            <div class="col-span-2 md:col-span-1">
+                <img src="logo.png" alt="Revanics" class="h-7 w-auto object-contain filter invert mix-blend-screen mb-4">
+                <p class="text-gray-500 leading-relaxed">Enterprise software for regulated markets, built in Kenya.</p>
+                <p class="mt-3 text-gray-500 text-xs font-mono"><i class="fa-solid fa-location-dot mr-1.5" aria-hidden="true"></i><span data-company-location>Nairobi, Kenya</span></p>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Platform</h2>
+                <ul class="space-y-2.5">
+                    <li><a href="./#solutions" class="hover:text-cyan-400 transition-colors">Products</a></li>
+                    <li><a href="./#roadmap" class="hover:text-cyan-400 transition-colors">Roadmap</a></li>
+                    <li><a href="./#waitlist" class="hover:text-cyan-400 transition-colors">Early access</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Company</h2>
+                <ul class="space-y-2.5">
+                    <li><a href="news.html" class="hover:text-cyan-400 transition-colors">News</a></li>
+                    <li><a href="./#faq" class="hover:text-cyan-400 transition-colors">FAQ</a></li>
+                    <li><a href="./#press" class="hover:text-cyan-400 transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Get in touch</h2>
+                <ul class="space-y-2.5">
+                    <li><a data-contact-link href="mailto:masterinvention2020@gmail.com" class="hover:text-cyan-400 transition-colors break-all"><span data-contact-text>masterinvention2020@gmail.com</span></a></li>
+                    <li data-linkedin-item class="hidden"><a data-linkedin href="#" target="_blank" rel="noopener" class="hover:text-cyan-400 transition-colors"><i class="fa-brands fa-linkedin mr-1.5" aria-hidden="true"></i>LinkedIn</a></li>
+                    <li><a href="privacy.html" class="hover:text-cyan-400 transition-colors">Privacy policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-borderSubtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+            <p>&copy; <span data-year>2026</span> <span data-company-name>Revanics Tech Inc.</span> All rights reserved.</p>
+            <p>Official deployment <span data-launch="date">June 20, 2027</span></p>
+        </div>
+    </footer>
+
+    <script>        // --- MOBILE MENU ---
+        (function () {
+            const btn = document.getElementById('menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if (!btn || !menu) return;
+            const set = (open) => {
+                menu.classList.toggle('hidden', !open);
+                btn.setAttribute('aria-expanded', String(open));
+                btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+            btn.addEventListener('click', () => set(menu.classList.contains('hidden')));
+            menu.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => set(false)));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { set(false); btn.focus(); } });
+        })();
+
+        const _supabase = supabase.createClient('https://gmpgnzhpgokosjiwjycd.supabase.co', 'sb_publishable_bTpHWlWKVaVbRq7aMF0Skg_S2Na6n6-');
+        const TZ = 'Africa/Nairobi';
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeUrl = (u) => { const s = String(u || '').trim(); return /^(https?:)?\/\//i.test(s) || /^[\w\-./]+$/.test(s) ? s : ''; };
+        const SITE = { contact_email: 'masterinvention2020@gmail.com', company_name: 'Revanics Tech Inc.', company_location: 'Nairobi, Kenya' };
+        const shellReady = (async () => {
+            document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+            try {
+                const { data: st } = await _supabase.from('site_settings').select('*').eq('id', 1).maybeSingle();
+                if (!st) return SITE;
+                Object.assign(SITE, Object.fromEntries(Object.entries(st).filter(([, v]) => v != null && v !== '')));
+                if (st.launch_at) {
+                    const d = new Date(st.launch_at);
+                    const txt = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
+                    document.querySelectorAll('[data-launch="date"]').forEach((el) => (el.textContent = txt));
+                    document.querySelectorAll('[data-launch="upper"]').forEach((el) => (el.textContent = txt.toUpperCase()));
+                }
+                document.querySelectorAll('[data-company-name]').forEach((el) => (el.textContent = SITE.company_name));
+                document.querySelectorAll('[data-company-location]').forEach((el) => (el.textContent = SITE.company_location));
+                document.querySelectorAll('[data-contact-link]').forEach((el) => (el.href = 'mailto:' + SITE.contact_email));
+                document.querySelectorAll('[data-contact-text]').forEach((el) => (el.textContent = SITE.contact_email));
+                const li = safeUrl(st.linkedin_url);
+                if (li && /^https:\/\//i.test(li)) document.querySelectorAll('[data-linkedin]').forEach((el) => { el.href = li; el.closest('[data-linkedin-item]')?.classList.remove('hidden'); });
+            } catch (e) { console.warn('Settings not loaded', e); }
+            return SITE;
+        })();
+    </script>
+</body>
+</html>

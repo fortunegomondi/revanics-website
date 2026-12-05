@@ -151,6 +151,12 @@ details.pop[open]>summary::before{transform:rotate(90deg)}
 .act-list li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}
 .act-list li:last-child{border-bottom:0}
 .act-list time{color:var(--mute);font-size:12.5px;font-family:"JetBrains Mono",monospace}
+.preview{background:var(--field);border:1px solid var(--line);border-radius:12px;padding:6px 22px;margin-top:12px;line-height:1.7;color:#d1d5db}
+.pane .preview h2{font:700 20px/1.3 Inter,system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#fff;margin:22px 0 8px}
+.pane .preview h3{font:700 16px/1.3 Inter,system-ui,sans-serif;color:#fff;margin:18px 0 6px}
+.preview p{margin:12px 0}.preview ul{margin:12px 0;padding-left:22px}.preview a{color:var(--acc)}.preview strong{color:#fff}
+.cover{width:100%;max-width:360px;aspect-ratio:16/9;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin-top:8px}
+.ownernote{font-size:13px;color:var(--mute);border:1px dashed var(--line2);border-radius:12px;padding:12px 16px;margin-top:14px}
 @media(max-width:820px){.act-list li{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media(max-width:820px){
   .adm{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
@@ -213,6 +219,10 @@ const INVITE_FUNCTION = 'quick-action';
 const MAILER_FUNCTION = 'site-mailer';
 const PRODUCT_NAMES = { legalops: 'LegalOps', kryptoshield: 'KryptoShield', nexuslink: 'NexusLink', finops: 'FinOps Engine', general: 'Not sure yet' };
 const KIND_NAMES = { pilot: 'Pilot request', partnership: 'Partnership', question: 'Question' };
+const IMAGE_BUCKET = 'site-images';
+// Owners can do everything; editors can't delete people's data, email the waitlist or manage admins.
+const isOwner = () => !state.me || state.me.role !== 'editor';
+const ownerOnly = (what) => `<p class="ownernote">Only owners can ${what}. Ask an owner if you need this.</p>`;
 const INQ_STATUSES = [['new', 'New'], ['replied', 'Replied'], ['closed', 'Closed']];
 
 // read the reset-link marker before Supabase tidies up the address bar
@@ -230,6 +240,7 @@ const state = {
   view: 'overview',
   waitlist: [], settings: null, clients: [], faqs: [], products: [], team: [],
   inquiries: [], broadcasts: [], activity: [], replies: {}, replyDrafts: {},
+  news: [], editNews: null, newsFile: null, newsSlugTouched: false, newsPreview: false,
   errors: {},
   wlQuery: '', wlStatus: 'all', wlInterest: 'all', wlNote: null,
   inqFilter: 'open',
@@ -246,6 +257,7 @@ const VIEWS = [
   ['clients', 'Clients'],
   ['products', 'Products'],
   ['faq', 'FAQ'],
+  ['news', 'News'],
   ['settings', 'Site settings'],
   ['team', 'Admins'],
   ['activity', 'Activity'],
@@ -451,6 +463,11 @@ async function loadActivity() {
   state.errors.activity = r.error || null;
   state.activity = r.data || [];
 }
+async function loadNews() {
+  const r = await sb.from('news_posts').select('*').order('created_at', { ascending: false }).limit(500);
+  state.errors.news = r.error || null;
+  state.news = r.data || [];
+}
 async function loadTeam() {
   const r = await sb.rpc('admin_team');
   state.errors.team = r.error || null;
@@ -463,11 +480,11 @@ const loadProducts = () => loadList('products', 'products');
 async function openApp() {
   $('#auth').hidden = true;
   $('#app').hidden = false;
-  $('#who').textContent = state.me?.name ? `${state.me.name} · ${state.user.email}` : state.user.email;
+  $('#who').textContent = (state.me?.name ? `${state.me.name} · ${state.user.email}` : state.user.email) + (state.me?.role === 'editor' ? ' · Editor' : '');
   state.view = viewFromHash();
   renderRail();
   $('#pane').innerHTML = `<p class="muted"><span class="spin"></span>&nbsp; Loading…</p>`;
-  await Promise.all([loadWaitlist(), loadSettings(), loadClients(), loadFaqs(), loadProducts(), loadInquiries(), loadBroadcasts()]);
+  await Promise.all([loadWaitlist(), loadSettings(), loadClients(), loadFaqs(), loadProducts(), loadInquiries(), loadBroadcasts(), loadNews()]);
   render();
 }
 
@@ -487,7 +504,7 @@ function go(view) {
 }
 function renderRail() {
   $('#rail').innerHTML = VIEWS.map(([k, label]) => {
-    const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : k === 'team' ? state.team.length
+    const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : k === 'team' ? state.team.length : k === 'news' ? state.news.length
       : k === 'inbox' ? state.inquiries.filter((x) => x.status === 'new').length : null;
     const hot = k === 'inbox' && n > 0;
     const show = n != null && state.user && !state.errors[k === 'faq' ? 'faqs' : k] && (k !== 'inbox' || n > 0);
@@ -505,10 +522,11 @@ function setupWarning(key, what) {
 
 function render() {
   renderRail();
-  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam, inbox: vInbox, emails: vEmails, activity: vActivity }[state.view];
+  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam, inbox: vInbox, emails: vEmails, activity: vActivity, news: vNews }[state.view];
   $('#pane').innerHTML = v();
   if (state.view === 'waitlist') renderWlRows();
   if (state.view === 'emails') updateEmCount();
+  if (state.view === 'news') updateNewsPreview();
   if (state.view === 'clients') updateClientPreview();
 }
 
@@ -584,7 +602,8 @@ function vWaitlist() {
     <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Name</th><th>Email</th><th>Interested in</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="wl-body"></tbody></table></div>
 
     <h2>Data requests</h2>
-    <form class="panel" id="f-erase" novalidate>
+    ${isOwner() ? '' : ownerOnly("delete someone's personal data")}
+    <form class="panel" id="f-erase" novalidate${isOwner() ? '' : ' hidden'}>
       <h3>Delete someone's data</h3>
       <p class="hint">If a person asks Revanics to delete their personal data (Kenya Data Protection Act), enter their email. It permanently removes them from the waitlist and the inbox, and the request is recorded in Activity.</p>
       <div class="tools" style="margin:14px 0 0"><input id="er-email" type="email" placeholder="their@email.com" aria-label="Email of the person" style="max-width:340px"><button class="btn danger sm" type="submit">Delete their data</button></div>
@@ -603,7 +622,7 @@ function renderWlRows() {
       <td data-l="Joined" class="muted">${esc(fmtDate(r.created_at))}</td>
       <td data-l="Status"><select data-act="wl-status" data-email="${esc(r.email)}" aria-label="Status for ${esc(r.email)}">
         ${STATUSES.map(([k, l]) => `<option value="${k}"${(r.status || 'new') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
-      <td class="n"><button class="lnk" type="button" data-act="wl-note" data-email="${esc(r.email)}">${r.notes ? 'Edit note' : 'Add note'}</button> &nbsp; <button class="lnk danger" type="button" data-act="wl-del" data-email="${esc(r.email)}">Remove</button></td>
+      <td class="n"><button class="lnk" type="button" data-act="wl-note" data-email="${esc(r.email)}">${r.notes ? 'Edit note' : 'Add note'}</button>${isOwner() ? ` &nbsp; <button class="lnk danger" type="button" data-act="wl-del" data-email="${esc(r.email)}">Remove</button>` : ''}</td>
     </tr>${state.wlNote === r.email ? `
     <tr class="noterow"><td colspan="6">
       <label for="wl-note-text" style="margin-top:4px">Private note about ${esc(r.name || r.email)} (only admins see this)</label>
@@ -889,6 +908,15 @@ function vSettings() {
         </div>
       </div>
       <div class="panel">
+        <h3>Company details</h3>
+        <p class="hint">Shown in the footer of every page and in the privacy policy.</p>
+        <div class="g2">
+          <div><label for="co-name">Registered company name</label><input id="co-name" value="${esc(s.company_name || '')}" placeholder="e.g. Revanics Limited"></div>
+          <div><label for="co-loc">Location</label><input id="co-loc" value="${esc(s.company_location || '')}" placeholder="Nairobi, Kenya"></div>
+        </div>
+        <label for="co-li">LinkedIn page (optional)</label><input id="co-li" type="url" value="${esc(s.linkedin_url || '')}" placeholder="https://www.linkedin.com/company/…">
+      </div>
+      <div class="panel">
         <h3>Announcement banner</h3>
         <p class="hint">A thin strip above the menu on every visit, e.g. "Now accepting LegalOps pilot firms". Visitors can close it.</p>
         <label class="chk"><input type="checkbox" id="bn-on"${s.banner_enabled ? ' checked' : ''}> Show the banner on the website</label>
@@ -936,6 +964,9 @@ async function saveSettings(btn) {
     hero_badge: $('#st-badge').value.trim() || null,
     hero_title: $('#st-title').value.trim() || null,
     hero_subtitle: $('#st-sub').value.trim() || null,
+    company_name: $('#co-name').value.trim() || null,
+    company_location: $('#co-loc').value.trim() || null,
+    linkedin_url: (() => { const v = $('#co-li').value.trim(); return v ? (/^https?:\/\//i.test(v) ? v : 'https://' + v) : null; })(),
     banner_enabled: $('#bn-on').checked,
     banner_text: $('#bn-text').value.trim() || null,
     banner_link: $('#bn-link').value.trim() || null,
@@ -973,13 +1004,17 @@ function vTeam() {
     <h1>Admins</h1>
     <p class="lead">People who can sign in here. Invite someone and they get an email with a link to choose their own password. Removing an admin also deletes their login.</p>
     ${setup}
-    <div class="tblwrap">${list.length ? `<table class="tbl stack"><thead><tr><th>Name</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody>
+    <div class="tblwrap">${list.length ? `<table class="tbl stack"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>
       ${list.map((a) => `<tr>
         <td data-l="Name"><b>${esc(a.name || '—')}</b>${a.email === me ? ' <span class="muted" style="font-size:12.5px">(you)</span>' : ''}</td>
         <td data-l="Email"><a href="mailto:${esc(a.email)}">${esc(a.email)}</a></td>
+        <td data-l="Role">${isOwner() && a.email !== me
+          ? `<select data-act="team-role" data-email="${esc(a.email)}" aria-label="Role for ${esc(a.email)}"><option value="owner"${a.role === 'owner' ? ' selected' : ''}>Owner</option><option value="editor"${a.role !== 'owner' ? ' selected' : ''}>Editor</option></select>`
+          : `<span class="pill${a.role === 'owner' ? ' on' : ''}">${a.role === 'editor' ? 'Editor' : 'Owner'}</span>`}</td>
         <td data-l="Status">${teamStatus(a)}</td>
-        <td class="n">${a.email === me ? '' : `${a.password_set_at ? '' : `<button class="lnk" type="button" data-act="team-resend" data-email="${esc(a.email)}">Resend invite</button> &nbsp; `}<button class="lnk danger" type="button" data-act="team-remove" data-email="${esc(a.email)}">Remove</button>`}</td>
+        <td class="n">${a.email === me || !isOwner() ? '' : `${a.password_set_at ? '' : `<button class="lnk" type="button" data-act="team-resend" data-email="${esc(a.email)}">Resend invite</button> &nbsp; `}<button class="lnk danger" type="button" data-act="team-remove" data-email="${esc(a.email)}">Remove</button>`}</td>
       </tr>`).join('')}</tbody></table>` : `<p class="empty">${state.errors.team ? 'The admin list will show here once invites are set up.' : 'No admins found.'}</p>`}</div>
+    <p class="hint" style="margin-top:10px"><b>Owners</b> can do everything. <b>Editors</b> can edit the website, news and FAQ, reply to enquiries and add notes, but can't delete people's data, email the waitlist or manage admins.</p>
 
     ${state.me ? `<div class="panel">
       <h3>Email alerts</h3>
@@ -988,11 +1023,15 @@ function vTeam() {
     </div>` : ''}
 
     <h2>Invite an admin</h2>
-    <form class="panel" id="f-invite" novalidate>
+    ${isOwner() ? '' : ownerOnly('invite or remove admins')}
+    <form class="panel" id="f-invite" novalidate${isOwner() ? '' : ' hidden'}>
       <div class="g2">
         <div><label for="inv-name" style="margin-top:0">Full name</label><input id="inv-name" required autocomplete="off" placeholder="e.g. Wanjiru Kamau"></div>
         <div><label for="inv-email" style="margin-top:0">Email</label><input id="inv-email" type="email" required autocomplete="off" placeholder="name@company.com"></div>
       </div>
+      <label for="inv-role">Role</label>
+      <select id="inv-role" style="max-width:220px"><option value="editor" selected>Editor</option><option value="owner">Owner</option></select>
+      <p class="hint">Editors edit the website and reply to enquiries. Owners can also manage admins, email the waitlist and delete people's data.</p>
       <p class="hint">They'll get an email from Supabase with a link. The link opens this page, where they choose their password. If the link expires, use "Resend invite".</p>
       <div class="acts"><button class="btn" type="submit">Send invite</button></div>
     </form>`;
@@ -1018,7 +1057,7 @@ async function sendInvite(btn) {
   if (state.team.some((a) => a.email === email && a.password_set_at)) return toast(`${email} is already an admin.`, 'bad');
   busy(btn, true, 'Sending…');
   try {
-    const r = await teamCall({ action: 'invite', name, email });
+    const r = await teamCall({ action: 'invite', name, email, role: $('#inv-role').value });
     toast(r?.sent === 'reset' ? `${email} already had a login, so we sent a set-password link` : `Invite sent to ${email}`);
     await loadTeam(); render();
   } catch (e) { busy(btn, false); toast(e.message, 'bad'); }
@@ -1071,7 +1110,7 @@ function vInbox() {
           <button class="btn ghost sm" type="button" data-act="inq-note" data-id="${q.id}">Save note</button>
           <a class="lnk plain" href="mailto:${esc(q.email)}?subject=${subject}&body=${bodyTxt}" data-act="inq-reply" data-id="${q.id}">Open in my email app instead</a>
           <span class="sp"></span>
-          <button class="lnk danger" type="button" data-act="inq-del" data-id="${q.id}">Delete</button>
+          ${isOwner() ? `<button class="lnk danger" type="button" data-act="inq-del" data-id="${q.id}">Delete</button>` : ''}
         </div>
       </div>`;
     }).join('') : `<div class="tblwrap"><p class="empty">${state.inquiries.length ? 'Nothing here with that filter.' : 'No enquiries yet. They arrive here from the contact form on the website.'}</p></div>`}`;
@@ -1099,7 +1138,8 @@ function vEmails() {
     <h1>Email the waitlist</h1>
     <p class="lead">Send news to people on the waitlist, such as "Alpha is open" or "Launch date confirmed". Each email greets the person by first name and ends with an unsubscribe link.</p>
     ${warn}
-    <form class="panel" id="f-email" novalidate>
+    ${isOwner() ? '' : ownerOnly('send email updates to the waitlist')}
+    <form class="panel" id="f-email" novalidate${isOwner() ? '' : ' hidden'}>
       <h3>Who gets it</h3>
       <div class="g2">
         <div><label for="em-status">Waitlist status</label><select id="em-status"><option value="all">Everyone</option>${STATUSES.map(([k, l]) => `<option value="${k}"${state.emStatus === k ? ' selected' : ''}>Only "${l}"</option>`).join('')}</select></div>
@@ -1129,8 +1169,125 @@ async function mailerCall(body) {
   throw new Error(msg);
 }
 
+/* ---------------- News ---------------- */
+const slugify = (t) => String(t || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+  .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 80) || 'post';
+function newsState(n) {
+  if (!n.published) return ['Draft', ''];
+  if (n.published_at && new Date(n.published_at) > new Date()) return ['Scheduled', 'warn'];
+  return ['Published', 'on'];
+}
+// same formatting rules as the public News page
+function renderBody(text) {
+  const link = (href, label) => `<a href="${href}" target="_blank" rel="noopener">${label}</a>`;
+  const inline = (t) => {
+    const saved = [];
+    t = esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => { saved.push(link(u, a)); return '\u0000' + (saved.length - 1) + '\u0000'; });
+    t = t.replace(/https?:\/\/[^\s<]+/g, (u) => link(u, u));
+    t = t.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    return t.replace(/\u0000(\d+)\u0000/g, (m, i) => saved[+i]);
+  };
+  return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
+    if (b.startsWith('### ')) return `<h3>${inline(b.slice(4))}</h3>`;
+    if (b.startsWith('## ')) return `<h2>${inline(b.slice(3))}</h2>`;
+    const lines = b.split('\n');
+    if (lines.every((l) => /^[-*] /.test(l))) return `<ul>${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+    return `<p>${lines.map(inline).join('<br>')}</p>`;
+  }).join('');
+}
+function updateNewsPreview() {
+  const box = $('#nw-preview');
+  if (!box) return;
+  box.hidden = !state.newsPreview;
+  if (state.newsPreview) box.innerHTML = renderBody($('#nw-body').value) || '<p class="muted">Nothing to preview yet.</p>';
+}
+function vNews() {
+  const warn = state.errors.news ? (missingTable(state.errors.news)
+    ? `<div class="flash">News isn't set up yet. Run <code>supabase-roles-news.sql</code> in Supabase → SQL Editor, then reload.</div>`
+    : `<div class="flash bad">Couldn't load news: ${esc(state.errors.news.message)}</div>`) : '';
+  const editing = state.editNews === 'new' ? {} : state.news.find((n) => n.id === state.editNews);
+  const list = `<div class="tblwrap">${state.news.length ? `<table class="tbl stack"><thead><tr><th>Post</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>
+    ${state.news.map((n) => { const [label, cls] = newsState(n); return `<tr>
+      <td data-l="Post"><b>${esc(n.title)}</b><br><span class="muted" style="font-size:12.5px">news.html?p=${esc(n.slug)}</span></td>
+      <td data-l="Status"><span class="pill ${cls}">${label}</span></td>
+      <td data-l="Date" class="muted">${esc(fmtDate(n.published_at || n.created_at))}</td>
+      <td class="n">${label === 'Published' ? `<a class="lnk plain" href="news.html?p=${encodeURIComponent(n.slug)}" target="_blank" rel="noopener">View ↗</a> &nbsp; ` : ''}<button class="lnk" type="button" data-act="nw-edit" data-id="${n.id}">Edit</button> &nbsp; <button class="lnk danger" type="button" data-act="nw-del" data-id="${n.id}">Delete</button></td>
+    </tr>`; }).join('')}</tbody></table>` : `<p class="empty">No posts yet. Write the first one.</p>`}</div>`;
+  if (!editing) return `
+    <p class="kicker">News</p>
+    <div class="head"><h1>News</h1><button class="btn sm" type="button" data-act="nw-new">Write a post</button></div>
+    <p class="lead">Posts appear on the News page and the latest three on the home page. Drafts and scheduled posts stay hidden until their time.</p>
+    ${warn}${list}`;
+  const when = nairobiParts(editing.published_at || new Date().toISOString());
+  return `
+    <p class="kicker">News</p>
+    <h1>${state.editNews === 'new' ? 'New post' : 'Edit post'}</h1>
+    ${warn}
+    <form class="panel" id="f-news" novalidate>
+      <label for="nw-title" style="margin-top:0">Title</label><input id="nw-title" maxlength="160" required value="${esc(editing.title || '')}" placeholder="Revanics LegalOps alpha is open">
+      <label for="nw-slug">Web address</label><input id="nw-slug" maxlength="80" required value="${esc(editing.slug || '')}" placeholder="legalops-alpha-is-open">
+      <p class="hint">The post will live at <code>news.html?p=<span id="nw-slug-show">${esc(editing.slug || '…')}</span></code>. Lowercase letters, numbers and hyphens.</p>
+      <label for="nw-summary">Short summary</label><textarea id="nw-summary" rows="2" maxlength="300" style="min-height:64px" placeholder="One or two sentences shown on the news cards and in search results.">${esc(editing.summary || '')}</textarea>
+      <label for="nw-body">Post</label><textarea id="nw-body" rows="14">${esc(editing.body || '')}</textarea>
+      <p class="hint">Blank line = new paragraph · <code>## </code> at the start = heading · <code>- </code> at the start of lines = bullet list · <code>**bold**</code> · <code>[link text](https://…)</code></p>
+      <div class="acts" style="margin-top:8px"><button class="btn ghost sm" type="button" data-act="nw-preview">${state.newsPreview ? 'Hide preview' : 'Preview'}</button></div>
+      <div id="nw-preview" class="preview" hidden></div>
+      <label for="nw-cover">Cover picture (optional)</label>
+      <input id="nw-cover" type="file" accept="image/png,image/jpeg,image/webp">
+      ${editing.cover_url ? `<img class="cover" src="${esc(editing.cover_url)}" alt=""><label class="chk"><input type="checkbox" id="nw-cover-rm"> Remove this picture</label>` : ''}
+      <p class="hint">A wide picture (16:9) under 3 MB works best.</p>
+      <div class="g2">
+        <div><label for="nw-author">Author name shown</label><input id="nw-author" value="${esc(editing.author_name ?? state.me?.name ?? '')}"></div>
+        <div class="g2" style="gap:0 12px">
+          <div><label for="nw-date">Publish date</label><input id="nw-date" type="date" value="${esc(when.date)}"></div>
+          <div><label for="nw-time">Time (Nairobi)</label><input id="nw-time" type="time" value="${esc(when.time)}"></div>
+        </div>
+      </div>
+      <label class="chk"><input type="checkbox" id="nw-pub"${editing.published ? ' checked' : ''}> Published (visible on the website from the publish date)</label>
+      <div class="acts"><button class="btn" type="submit">Save post</button><button class="btn ghost" type="button" data-act="nw-cancel">Cancel</button></div>
+    </form>`;
+}
+async function saveNews(btn) {
+  const editing = state.editNews === 'new' ? null : state.news.find((n) => n.id === state.editNews);
+  const title = $('#nw-title').value.trim();
+  const slug = slugify($('#nw-slug').value.trim() || title);
+  if (!title) return toast('Give the post a title.', 'bad');
+  const date = $('#nw-date').value, time = $('#nw-time').value || '09:00';
+  const published = $('#nw-pub').checked;
+  const at = date ? new Date(`${date}T${time}:00+03:00`) : new Date();
+  const file = $('#nw-cover').files[0];
+  if (file && file.size > 3 * 1024 * 1024) return toast('That picture is over 3 MB.', 'bad');
+  busy(btn, true, file ? 'Uploading…' : 'Saving…');
+  try {
+    const row = {
+      title, slug,
+      summary: $('#nw-summary').value.trim() || null,
+      body: $('#nw-body').value.replace(/\s+$/, ''),
+      author_name: $('#nw-author').value.trim() || null,
+      published, published_at: published ? at.toISOString() : (date ? at.toISOString() : null),
+      updated_at: new Date().toISOString(),
+    };
+    const oldCover = editing?.cover_url;
+    if (file) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '');
+      const path = `news/${slug}-${Date.now()}.${ext}`;
+      const up = await sb.storage.from(IMAGE_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
+      if (up.error) throw up.error;
+      row.cover_url = sb.storage.from(IMAGE_BUCKET).getPublicUrl(path).data.publicUrl;
+    } else if ($('#nw-cover-rm')?.checked) row.cover_url = null;
+    const q = editing ? sb.from('news_posts').update(row).eq('id', editing.id) : sb.from('news_posts').insert(row);
+    const { error } = await q;
+    if (error) throw error.code === '23505' ? new Error('Another post already uses that web address. Change it slightly.') : error;
+    const m = String(oldCover || '').match(new RegExp(`/storage/v1/object/public/${IMAGE_BUCKET}/(.+)$`));
+    if (m && ('cover_url' in row)) sb.storage.from(IMAGE_BUCKET).remove([decodeURIComponent(m[1])]);
+    toast(published ? (at > new Date() ? `Scheduled for ${fmtDate(at.toISOString())}` : 'Post published') : 'Draft saved');
+    state.editNews = null; state.newsPreview = false;
+    await loadNews(); render();
+  } catch (e) { busy(btn, false); fail('Could not save the post', e); }
+}
+
 /* ---------------- Activity log ---------------- */
-const TARGET_NAMES = { clients: 'client', faqs: 'FAQ question', products: 'product', site_settings: 'site settings', waitlist: 'waitlist entry', inquiries: 'enquiry', admins: 'admin', broadcasts: 'email update', person: 'all data for' };
+const TARGET_NAMES = { news_posts: 'news post', clients: 'client', faqs: 'FAQ question', products: 'product', site_settings: 'site settings', waitlist: 'waitlist entry', inquiries: 'enquiry', admins: 'admin', broadcasts: 'email update', person: 'all data for' };
 function nameFor(email) {
   const a = state.team.find((x) => x.email === email);
   return a?.name || email || 'Someone';
@@ -1149,6 +1306,7 @@ function describe(a) {
       if (keys.length === 1 && keys[0] === 'visible') return `${who} ${a.details.visible ? 'showed' : 'hid'} ${t}${label}`;
       if (a.target === 'site_settings') return `${who} changed site settings <span class="muted">(${esc(keys.map(nice).join(', '))})</span>`;
       return `${who} changed ${t}${label}${keys.length ? ` <span class="muted">(${esc(keys.map(nice).join(', '))})</span>` : ''}`;
+    case 'role': return `${who} made${label} ${a.details?.role === 'owner' ? 'an owner' : 'an editor'}`;
     case 'reply': return `${who} replied to the enquiry from${label}`;
     case 'invite': return `${who} invited${label} as an admin`;
     case 'resend': return `${who} resent the admin invite to${label}`;
@@ -1211,6 +1369,19 @@ pane.addEventListener('click', async (e) => {
   }
 
   if (act === 'inq-refresh') { busy(b, true, 'Refreshing…'); await loadInquiries(); render(); toast('Inbox refreshed'); }
+  if (act === 'nw-new') { state.editNews = 'new'; state.newsSlugTouched = false; state.newsPreview = false; render(); $('#nw-title').focus(); }
+  if (act === 'nw-edit') { state.editNews = id; state.newsSlugTouched = true; state.newsPreview = false; render(); }
+  if (act === 'nw-cancel') { state.editNews = null; render(); }
+  if (act === 'nw-preview') { state.newsPreview = !state.newsPreview; b.textContent = state.newsPreview ? 'Hide preview' : 'Preview'; updateNewsPreview(); }
+  if (act === 'nw-del') {
+    const n = state.news.find((x) => x.id === id);
+    if (!n || !confirm(`Delete the post "${n.title}"? It disappears from the website.`)) return;
+    const { error } = await sb.from('news_posts').delete().eq('id', id);
+    if (error) return fail('Could not delete', error);
+    const m = String(n.cover_url || '').match(new RegExp(`/storage/v1/object/public/${IMAGE_BUCKET}/(.+)$`));
+    if (m) sb.storage.from(IMAGE_BUCKET).remove([decodeURIComponent(m[1])]);
+    toast('Post deleted'); await loadNews(); render();
+  }
   if (act === 'inq-send') {
     const q = state.inquiries.find((x) => x.id === id);
     const text = $(`#inq-r-${id}`).value.trim();
@@ -1324,6 +1495,12 @@ pane.addEventListener('change', async (e) => {
     const q = state.inquiries.find((x) => x.id === t.dataset.id); if (q) q.status = t.value;
     toast(`Marked as ${t.value}`); render();
   }
+  if (t.dataset.act === 'team-role') {
+    const email = t.dataset.email, role = t.value;
+    try { await teamCall({ action: 'set_role', email, role }); toast(`${email} is now ${role === 'owner' ? 'an owner' : 'an editor'}`); }
+    catch (err) { toast(err.message, 'bad'); }
+    await loadTeam(); render();
+  }
   if (t.dataset.act === 'me-alerts') {
     const { error } = await sb.rpc('set_my_alerts', { on_off: t.checked });
     if (error) { t.checked = !t.checked; return fail('Could not change alerts', error); }
@@ -1354,6 +1531,9 @@ pane.addEventListener('input', (e) => {
   if (e.target.id === 'cl-name') updateClientPreview();
   if (e.target.id === 'em-subject') state.emSubject = e.target.value;
   if (e.target.dataset.draft) state.replyDrafts[e.target.dataset.draft] = e.target.value;
+  if (e.target.id === 'nw-slug') { state.newsSlugTouched = true; $('#nw-slug-show').textContent = slugify(e.target.value); }
+  if (e.target.id === 'nw-title' && !state.newsSlugTouched) { const v = slugify(e.target.value); $('#nw-slug').value = v; $('#nw-slug-show').textContent = v; }
+  if (e.target.id === 'nw-body' && state.newsPreview) updateNewsPreview();
   if (e.target.id === 'em-body') state.emBody = e.target.value;
 });
 
@@ -1365,6 +1545,7 @@ pane.addEventListener('submit', (e) => {
   else if (f.id === 'f-faq-new') saveFaq(f, btn, true);
   else if (f.id === 'f-invite') sendInvite(btn);
   else if (f.id === 'f-erase') eraseData(btn);
+  else if (f.id === 'f-news') saveNews(btn);
   else if (f.dataset.faq) saveFaq(f, btn, false);
   else if (f.dataset.product) saveProduct(f, btn);
 });

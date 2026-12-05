@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>News — Revanics</title>
+    <meta name="description" content="Product progress, pilots and announcements from Revanics.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="News — Revanics">
+    <meta property="og:description" content="Product progress, pilots and announcements from Revanics.">
+    <meta property="og:image" content="https://revanics.vercel.app/og-image.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+    <link rel="stylesheet" href="styles.css?v=1">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #050508; color: #f3f4f6; overflow-x: hidden; }
+        .glow-border:hover { box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); border-color: rgba(0, 242, 254, 0.4); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050508; }
+        ::-webkit-scrollbar-thumb { background: #1e202d; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-100 antialiased selection:bg-cyan-500 selection:text-black">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-full focus:bg-cyan-400 focus:text-black focus:text-sm focus:font-semibold">Skip to content</a>
+
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent blur-3xl pointer-events-none z-0"></div>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-darkBg/80 backdrop-blur-xl border-b border-borderSubtle" aria-label="Main">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="./" class="flex items-center gap-2 group" aria-label="Revanics home">
+                <div class="inline-flex items-center justify-center">
+                    <img src="logo.png" alt="Revanics" class="h-8 w-auto object-contain filter invert mix-blend-screen">
+                </div>
+            </a>
+
+            <div class="hidden lg:flex items-center space-x-7 text-sm font-medium text-gray-400">
+                <a href="./#solutions" class="hover:text-cyan-400 transition-colors">Solutions</a>
+                <a href="./#clients" class="hover:text-cyan-400 transition-colors">Clients</a>
+                <a href="./#stack" class="hover:text-cyan-400 transition-colors">Architecture</a>
+                <a href="./#roadmap" class="hover:text-cyan-400 transition-colors">Roadmap</a>
+                <a href="news.html" class="hover:text-cyan-400 transition-colors text-cyan-400" aria-current="page">News</a>
+                <a href="./#faq" class="hover:text-cyan-400 transition-colors">FAQ</a>
+                <a href="./#waitlist" class="hover:text-cyan-400 transition-colors">Early Access</a>
+                <a href="./#press" class="hover:text-cyan-400 transition-colors">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-mono font-semibold">
+                    <i class="fa-solid fa-circle text-[8px] animate-pulse mr-1.5" aria-hidden="true"></i><span data-launch="upper">JUNE 20, 2027</span>
+                </div>
+                <button id="menu-btn" type="button" class="lg:hidden text-gray-300 p-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-b border-borderSubtle px-6 py-6 space-y-4">
+            <a href="./#solutions" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Solutions</a>
+            <a href="./#clients" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Clients</a>
+            <a href="./#stack" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Architecture</a>
+            <a href="./#roadmap" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Roadmap</a>
+            <a href="news.html" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link text-cyan-400" aria-current="page">News</a>
+            <a href="./#faq" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">FAQ</a>
+            <a href="./#waitlist" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Early Access</a>
+            <a href="./#press" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Contact</a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1" class="outline-none relative z-10 pt-36 pb-28 px-6 min-h-screen">
+        <!-- list of posts -->
+        <section id="news-list-view" class="max-w-6xl mx-auto">
+            <span class="text-cyan-400 text-xs font-mono font-semibold tracking-widest uppercase block mb-3">// NEWS</span>
+            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-4">News &amp; updates</h1>
+            <p class="text-gray-400 font-light max-w-2xl mb-14">Product progress, pilots and announcements from the Revanics team.</p>
+            <div id="news-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" aria-live="polite">
+                <p class="text-gray-500 text-sm font-mono">Loading…</p>
+            </div>
+        </section>
+
+        <!-- a single post -->
+        <article id="news-post-view" class="hidden max-w-3xl mx-auto">
+            <a href="news.html" class="inline-flex items-center gap-2 text-sm font-mono text-cyan-400 hover:text-white transition-colors mb-10"><i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i> All news</a>
+            <time id="post-date" class="block text-xs font-mono uppercase tracking-widest text-gray-500 mb-4"></time>
+            <h1 id="post-title" class="text-4xl sm:text-5xl font-bold tracking-tight text-white mb-6 leading-tight"></h1>
+            <p id="post-summary" class="text-lg sm:text-xl text-gray-400 font-light leading-relaxed mb-10"></p>
+            <img id="post-cover" class="hidden w-full rounded-2xl border border-borderSubtle mb-10 aspect-[16/9] object-cover" alt="">
+            <div id="post-body" class="text-gray-300 text-base sm:text-lg font-light leading-relaxed"></div>
+            <div class="mt-16 pt-8 border-t border-borderSubtle flex flex-col sm:flex-row gap-4 sm:items-center sm:justify-between">
+                <p class="text-gray-400 text-sm">Want early access or a pilot?</p>
+                <div class="flex gap-3">
+                    <a href="./#waitlist" class="px-6 py-3 bg-cyan-400 text-black font-semibold rounded-full hover:bg-cyan-300 transition-colors text-sm">Join the waitlist</a>
+                    <a href="./#press" class="px-6 py-3 bg-cardBg border border-borderSubtle text-gray-300 font-semibold rounded-full hover:text-white hover:border-gray-600 transition-colors text-sm">Contact us</a>
+                </div>
+            </div>
+        </article>
+    </main>
+
+    <!-- Footer (company details come from admin -> Site settings) -->
+    <footer class="pt-16 pb-10 px-6 border-t border-borderSubtle bg-darkBg text-sm text-gray-400 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
+            <div class="col-span-2 md:col-span-1">
+                <img src="logo.png" alt="Revanics" class="h-7 w-auto object-contain filter invert mix-blend-screen mb-4">
+                <p class="text-gray-500 leading-relaxed">Enterprise software for regulated markets, built in Kenya.</p>
+                <p class="mt-3 text-gray-500 text-xs font-mono"><i class="fa-solid fa-location-dot mr-1.5" aria-hidden="true"></i><span data-company-location>Nairobi, Kenya</span></p>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Platform</h2>
+                <ul class="space-y-2.5">
+                    <li><a href="./#solutions" class="hover:text-cyan-400 transition-colors">Products</a></li>
+                    <li><a href="./#roadmap" class="hover:text-cyan-400 transition-colors">Roadmap</a></li>
+                    <li><a href="./#waitlist" class="hover:text-cyan-400 transition-colors">Early access</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Company</h2>
+                <ul class="space-y-2.5">
+                    <li><a href="news.html" class="hover:text-cyan-400 transition-colors">News</a></li>
+                    <li><a href="./#faq" class="hover:text-cyan-400 transition-colors">FAQ</a></li>
+                    <li><a href="./#press" class="hover:text-cyan-400 transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Get in touch</h2>
+                <ul class="space-y-2.5">
+                    <li><a data-contact-link href="mailto:masterinvention2020@gmail.com" class="hover:text-cyan-400 transition-colors break-all"><span data-contact-text>masterinvention2020@gmail.com</span></a></li>
+                    <li data-linkedin-item class="hidden"><a data-linkedin href="#" target="_blank" rel="noopener" class="hover:text-cyan-400 transition-colors"><i class="fa-brands fa-linkedin mr-1.5" aria-hidden="true"></i>LinkedIn</a></li>
+                    <li><a href="privacy.html" class="hover:text-cyan-400 transition-colors">Privacy policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-borderSubtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+            <p>&copy; <span data-year>2026</span> <span data-company-name>Revanics Tech Inc.</span> All rights reserved.</p>
+            <p>Official deployment <span data-launch="date">June 20, 2027</span></p>
+        </div>
+    </footer>
+
+    <script>        // --- MOBILE MENU ---
+        (function () {
+            const btn = document.getElementById('menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if (!btn || !menu) return;
+            const set = (open) => {
+                menu.classList.toggle('hidden', !open);
+                btn.setAttribute('aria-expanded', String(open));
+                btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+            btn.addEventListener('click', () => set(menu.classList.contains('hidden')));
+            menu.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => set(false)));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { set(false); btn.focus(); } });
+        })();
+
+        const _supabase = supabase.createClient('https://gmpgnzhpgokosjiwjycd.supabase.co', 'sb_publishable_bTpHWlWKVaVbRq7aMF0Skg_S2Na6n6-');
+        const TZ = 'Africa/Nairobi';
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeUrl = (u) => { const s = String(u || '').trim(); return /^(https?:)?\/\//i.test(s) || /^[\w\-./]+$/.test(s) ? s : ''; };
+        const SITE = { contact_email: 'masterinvention2020@gmail.com', company_name: 'Revanics Tech Inc.', company_location: 'Nairobi, Kenya' };
+        const shellReady = (async () => {
+            document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+            try {
+                const { data: st } = await _supabase.from('site_settings').select('*').eq('id', 1).maybeSingle();
+                if (!st) return SITE;
+                Object.assign(SITE, Object.fromEntries(Object.entries(st).filter(([, v]) => v != null && v !== '')));
+                if (st.launch_at) {
+                    const d = new Date(st.launch_at);
+                    const txt = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
+                    document.querySelectorAll('[data-launch="date"]').forEach((el) => (el.textContent = txt));
+                    document.querySelectorAll('[data-launch="upper"]').forEach((el) => (el.textContent = txt.toUpperCase()));
+                }
+                document.querySelectorAll('[data-company-name]').forEach((el) => (el.textContent = SITE.company_name));
+                document.querySelectorAll('[data-company-location]').forEach((el) => (el.textContent = SITE.company_location));
+                document.querySelectorAll('[data-contact-link]').forEach((el) => (el.href = 'mailto:' + SITE.contact_email));
+                document.querySelectorAll('[data-contact-text]').forEach((el) => (el.textContent = SITE.contact_email));
+                const li = safeUrl(st.linkedin_url);
+                if (li && /^https:\/\//i.test(li)) document.querySelectorAll('[data-linkedin]').forEach((el) => { el.href = li; el.closest('[data-linkedin-item]')?.classList.remove('hidden'); });
+            } catch (e) { console.warn('Settings not loaded', e); }
+            return SITE;
+        })();
+
+        function renderBody(text) {
+            const link = (href, label) => `<a href="${href}" target="_blank" rel="noopener" class="text-cyan-400 underline underline-offset-2 hover:text-white">${label}</a>`;
+            const inline = (t) => {
+                const saved = [];
+                t = esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => { saved.push(link(u, a)); return '\u0000' + (saved.length - 1) + '\u0000'; });
+                t = t.replace(/https?:\/\/[^\s<]+/g, (u) => link(u, u));
+                t = t.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+                return t.replace(/\u0000(\d+)\u0000/g, (m, i) => saved[+i]);
+            };
+            return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
+                if (b.startsWith('### ')) return `<h3 class="text-lg font-bold text-white mt-8 mb-3">${inline(b.slice(4))}</h3>`;
+                if (b.startsWith('## ')) return `<h2 class="text-2xl font-bold text-white mt-10 mb-4">${inline(b.slice(3))}</h2>`;
+                const lines = b.split('\n');
+                if (lines.every((l) => /^[-*] /.test(l))) return `<ul class="list-disc pl-6 space-y-2 my-5 marker:text-cyan-400">${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+                return `<p class="my-5">${lines.map(inline).join('<br>')}</p>`;
+            }).join('');
+        }
+
+        const fmt = (iso) => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ });
+        const slug = new URLSearchParams(location.search).get('p');
+
+        async function showList() {
+            const list = document.getElementById('news-list');
+            const { data, error } = await _supabase.from('news_posts').select('slug,title,summary,cover_url,published_at')
+                .eq('published', true).order('published_at', { ascending: false }).limit(60);
+            if (error) { list.innerHTML = '<p class="text-gray-400">News could not be loaded. Please try again shortly.</p>'; return; }
+            if (!data.length) { list.innerHTML = '<p class="text-gray-400 md:col-span-3">No news yet. Join the waitlist to hear from us first.</p>'; return; }
+            list.innerHTML = data.map((n) => {
+                const cover = safeUrl(n.cover_url);
+                return `<a href="news.html?p=${encodeURIComponent(n.slug)}" class="group bg-cardBg border border-borderSubtle rounded-2xl overflow-hidden glow-border transition-all duration-300 flex flex-col">
+                    ${cover ? `<img src="${esc(cover)}" alt="" loading="lazy" class="w-full aspect-[16/9] object-cover">` : `<div class="w-full aspect-[16/9] bg-gradient-to-br from-cyan-500/20 via-cardBg to-purple-500/10"></div>`}
+                    <div class="p-6 flex flex-col gap-2">
+                        <time class="text-xs font-mono text-gray-500">${esc(fmt(n.published_at))}</time>
+                        <h2 class="text-lg font-bold text-white group-hover:text-cyan-400 transition-colors">${esc(n.title)}</h2>
+                        ${n.summary ? `<p class="text-sm text-gray-400 font-light leading-relaxed line-clamp-3">${esc(n.summary)}</p>` : ''}
+                    </div></a>`;
+            }).join('');
+        }
+
+        async function showPost() {
+            document.getElementById('news-list-view').classList.add('hidden');
+            const view = document.getElementById('news-post-view');
+            view.classList.remove('hidden');
+            const { data: n } = await _supabase.from('news_posts').select('*').eq('slug', slug).eq('published', true).maybeSingle();
+            if (!n) {
+                document.getElementById('post-title').textContent = 'Post not found';
+                document.getElementById('post-summary').textContent = 'It may have been moved or unpublished.';
+                return;
+            }
+            document.title = `${n.title} — Revanics`;
+            const meta = document.querySelector('meta[name="description"]');
+            if (meta && n.summary) meta.content = n.summary;
+            document.getElementById('post-date').textContent = fmt(n.published_at) + (n.author_name ? ` · ${n.author_name}` : '');
+            document.getElementById('post-title').textContent = n.title;
+            document.getElementById('post-summary').textContent = n.summary || '';
+            const cover = safeUrl(n.cover_url);
+            if (cover) { const img = document.getElementById('post-cover'); img.src = cover; img.classList.remove('hidden'); }
+            document.getElementById('post-body').innerHTML = renderBody(n.body);
+        }
+
+        (slug ? showPost() : showList()).catch((e) => console.error(e));
+    </script>
+</body>
+</html>
