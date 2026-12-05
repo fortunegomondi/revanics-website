@@ -83,6 +83,13 @@
 </head>
 <body class="bg-darkBg text-gray-100 antialiased selection:bg-cyan-500 selection:text-black">
 
+    <!-- Announcement banner (edited in admin -> Site settings) -->
+    <div id="site-banner" class="hidden fixed top-0 left-0 right-0 z-[60] h-10 pl-4 pr-10 items-center justify-center gap-3 text-xs sm:text-sm font-medium text-black bg-gradient-to-r from-cyan-300 via-cyan-400 to-sky-400">
+        <span id="site-banner-text" class="truncate"></span>
+        <a id="site-banner-link" class="hidden underline underline-offset-2 font-semibold whitespace-nowrap"></a>
+        <button id="site-banner-close" type="button" aria-label="Close announcement" class="absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full hover:bg-black/10 text-base leading-none">&times;</button>
+    </div>
+
     <!-- Glowing backdrop lights -->
     <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent blur-3xl pointer-events-none z-0"></div>
 
@@ -554,6 +561,22 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                     placeholder="Enter your enterprise email..." 
                     class="w-full bg-cardBg border border-borderSubtle focus:border-cyan-400 rounded-full px-6 py-4 text-sm text-white focus:outline-none transition-colors"
                 >
+                <input type="text" id="waitlist-company" maxlength="200" autocomplete="organization"
+                    placeholder="Company or firm (optional)"
+                    class="w-full bg-cardBg border border-borderSubtle focus:border-cyan-400 rounded-full px-6 py-4 text-sm text-white focus:outline-none transition-colors">
+                <select id="waitlist-interest" aria-label="Product you're most interested in"
+                    class="w-full bg-cardBg border border-borderSubtle focus:border-cyan-400 rounded-full px-6 py-4 text-sm text-white focus:outline-none transition-colors text-gray-300 pr-10">
+                    <option value="">Product of interest (optional)</option>
+                    <option value="legalops">Revanics LegalOps</option>
+                    <option value="kryptoshield">KryptoShield Gateway</option>
+                    <option value="nexuslink">NexusLink</option>
+                    <option value="finops">FinOps Engine</option>
+                    <option value="general">Not sure yet</option>
+                </select>
+                <label class="flex items-start gap-3 text-left text-xs text-gray-400 leading-relaxed px-2 cursor-pointer">
+                    <input type="checkbox" id="waitlist-consent" required class="mt-0.5 w-4 h-4 accent-cyan-400 shrink-0">
+                    <span>I agree that Revanics may store these details and email me about early access. I can unsubscribe at any time.</span>
+                </label>
                 <button type="submit" id="submit-btn" class="w-full py-4 bg-white text-black font-semibold text-sm rounded-full hover:bg-cyan-400 transition-all duration-300">
                     Join Waitlist
                 </button>
@@ -566,16 +589,60 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
         </div>
     </section>
 
-    <!-- Press & Contact Section -->
-    <section id="press" class="py-20 px-6 border-t border-borderSubtle bg-neutral-950/40 relative z-10">
-        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-8">
-            <div>
-                <h3 class="text-2xl font-bold text-white mb-2">Inquiries & Partnerships</h3>
-                <p class="text-gray-400 text-sm font-light">For pilot inquiries, enterprise integrations, or technical documentation access.</p>
+    <!-- Contact: pilot requests, partnerships, questions (arrive in admin -> Inbox) -->
+    <section id="press" class="py-24 px-6 border-t border-borderSubtle bg-neutral-950/40 relative z-10">
+        <div class="max-w-6xl mx-auto grid grid-cols-1 lg:grid-cols-5 gap-12">
+            <div class="lg:col-span-2">
+                <span class="text-cyan-400 text-xs font-mono font-semibold tracking-widest uppercase block mb-3">// CONTACT</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">Inquiries &amp; Partnerships</h2>
+                <p class="text-gray-400 font-light leading-relaxed mb-8">Request a pilot, explore an integration partnership, or ask about technical documentation. Tell us a little about your organisation and we'll reply by email.</p>
+                <div class="space-y-4 text-sm">
+                    <div class="flex items-center gap-3 text-gray-300"><i class="fa-solid fa-flask text-cyan-400 w-5"></i>Private pilots for law firms, banks and enterprises</div>
+                    <div class="flex items-center gap-3 text-gray-300"><i class="fa-solid fa-handshake text-cyan-400 w-5"></i>Integration and reseller partnerships</div>
+                    <div class="flex items-center gap-3 text-gray-300"><i class="fa-solid fa-envelope text-cyan-400 w-5"></i>
+                        <a data-contact-link href="mailto:masterinvention2020@gmail.com" class="hover:text-cyan-400 underline underline-offset-4 decoration-borderSubtle"><span data-contact-text>masterinvention2020@gmail.com</span></a>
+                    </div>
+                </div>
             </div>
-            <a data-contact-link href="mailto:masterinvention2020@gmail.com" class="px-6 py-3 bg-cardBg border border-borderSubtle hover:border-gray-500 text-gray-300 hover:text-white rounded-full text-sm font-medium transition-colors">
-                <span data-contact-text>masterinvention2020@gmail.com</span>
-            </a>
+
+            <form id="enquiry-form" onsubmit="handleEnquirySubmit(event)" novalidate class="lg:col-span-3 bg-cardBg border border-borderSubtle rounded-2xl p-6 sm:p-8 space-y-5">
+                <fieldset>
+                    <legend class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">What can we help with?</legend>
+                    <div class="flex flex-wrap gap-2">
+                        <label class="cursor-pointer"><input type="radio" name="kind" value="pilot" class="peer sr-only" checked><span class="inline-block px-4 py-2 rounded-full border border-borderSubtle text-xs font-mono text-gray-400 peer-checked:border-cyan-400 peer-checked:text-cyan-400 peer-checked:bg-cyan-500/10 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400 transition-colors">Request a pilot</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="kind" value="partnership" class="peer sr-only"><span class="inline-block px-4 py-2 rounded-full border border-borderSubtle text-xs font-mono text-gray-400 peer-checked:border-cyan-400 peer-checked:text-cyan-400 peer-checked:bg-cyan-500/10 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400 transition-colors">Partnership</span></label>
+                        <label class="cursor-pointer"><input type="radio" name="kind" value="question" class="peer sr-only"><span class="inline-block px-4 py-2 rounded-full border border-borderSubtle text-xs font-mono text-gray-400 peer-checked:border-cyan-400 peer-checked:text-cyan-400 peer-checked:bg-cyan-500/10 peer-focus-visible:ring-2 peer-focus-visible:ring-cyan-400 transition-colors">A question</span></label>
+                    </div>
+                </fieldset>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div><label for="enq-name" class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">Full name *</label><input id="enq-name" required maxlength="200" autocomplete="name" class="w-full bg-darkBg border border-borderSubtle focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors"></div>
+                    <div><label for="enq-email" class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">Work email *</label><input id="enq-email" type="email" required maxlength="254" autocomplete="email" class="w-full bg-darkBg border border-borderSubtle focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors"></div>
+                    <div><label for="enq-company" class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">Company</label><input id="enq-company" maxlength="200" autocomplete="organization" class="w-full bg-darkBg border border-borderSubtle focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors"></div>
+                    <div><label for="enq-role" class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">Your role</label><input id="enq-role" maxlength="200" autocomplete="organization-title" placeholder="e.g. Managing Partner" class="w-full bg-darkBg border border-borderSubtle focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors"></div>
+                </div>
+                <div>
+                    <label for="enq-product" class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">Product</label>
+                    <select id="enq-product" class="w-full bg-darkBg border border-borderSubtle focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors">
+                    <option value="legalops">Revanics LegalOps</option>
+                    <option value="kryptoshield">KryptoShield Gateway</option>
+                    <option value="nexuslink">NexusLink</option>
+                    <option value="finops">FinOps Engine</option>
+                    <option value="general">General / not sure</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="enq-message" class="block text-xs font-mono uppercase tracking-wider text-gray-500 mb-2">Message</label>
+                    <textarea id="enq-message" rows="4" maxlength="5000" placeholder="Team size, current systems, timelines…" class="w-full bg-darkBg border border-borderSubtle focus:border-cyan-400 rounded-xl px-4 py-3 text-sm text-white placeholder-gray-500 focus:outline-none transition-colors resize-y"></textarea>
+                </div>
+                <label class="flex items-start gap-3 text-xs text-gray-400 leading-relaxed cursor-pointer">
+                    <input type="checkbox" id="enq-consent" required class="mt-0.5 w-4 h-4 accent-cyan-400 shrink-0">
+                    <span>I agree that Revanics may store these details to respond to my enquiry.</span>
+                </label>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+                    <button type="submit" id="enq-submit" class="px-7 py-3.5 bg-cyan-400 text-black font-semibold text-sm rounded-full hover:bg-cyan-300 transition-colors">Send enquiry</button>
+                    <p id="enq-status" role="status" aria-live="polite" class="text-xs font-mono"></p>
+                </div>
+            </form>
         </div>
     </section>
 
@@ -653,6 +720,64 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
         });
 
+        // --- 4a. EMAIL ALERT TO THE ADMIN TEAM (best effort; never blocks the visitor) ---
+        function notifyAdmins(kind, email) {
+            try {
+                _supabase.functions.invoke('site-mailer', { body: { action: 'notify', kind, email } }).catch(() => {});
+            } catch (e) { /* alerts are optional */ }
+        }
+        try { localStorage.removeItem('revanics_waitlist_backup'); } catch (e) {} // older versions kept a copy in the browser
+
+        // --- 4b. ENQUIRY FORM ---
+        async function handleEnquirySubmit(e) {
+            e.preventDefault();
+            const f = document.getElementById('enquiry-form');
+            const status = document.getElementById('enq-status');
+            const btn = document.getElementById('enq-submit');
+            const val = (id) => document.getElementById(id).value.trim();
+            const row = {
+                kind: (f.querySelector('input[name="kind"]:checked') || {}).value || 'question',
+                name: val('enq-name'),
+                email: val('enq-email').toLowerCase(),
+                company: val('enq-company') || null,
+                role: val('enq-role') || null,
+                product: val('enq-product') || null,
+                message: val('enq-message') || null,
+            };
+            const say = (msg, good) => { status.textContent = msg; status.className = 'text-xs font-mono ' + (good ? 'text-cyan-400' : 'text-red-400'); };
+            if (!row.name) return say('Please add your name.');
+            if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return say('Please add a valid email address.');
+            if (!document.getElementById('enq-consent').checked) return say('Please tick the consent box so we can reply.');
+            row.consent_at = new Date().toISOString();
+            btn.disabled = true; btn.textContent = 'Sending…'; say('');
+            try {
+                const { error } = await _supabase.from('inquiries').insert([row]);
+                if (error) throw error;
+                notifyAdmins('inquiry', row.email);
+                f.reset();
+                say('Thank you. We have your message and will reply by email.', true);
+            } catch (err) {
+                console.error('Enquiry failed:', err);
+                say('Something went wrong. Please try again or email us directly.');
+            } finally {
+                btn.disabled = false; btn.textContent = 'Send enquiry';
+            }
+        }
+
+        // "Request pilot" in a product pop-up: jump to the form with that product chosen
+        function requestPilot() {
+            const key = window.__currentProduct || '';
+            closeProductModal();
+            const f = document.getElementById('enquiry-form');
+            if (!f) return true;
+            const pilot = f.querySelector('input[name="kind"][value="pilot"]');
+            if (pilot) pilot.checked = true;
+            if (key) document.getElementById('enq-product').value = key;
+            document.getElementById('press').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setTimeout(() => document.getElementById('enq-name').focus({ preventScroll: true }), 600);
+            return false;
+        }
+
         // --- 4. FORM SUBMISSION & AUTOMATED EMAIL ---
         async function handleWaitlistSubmit(e) {
             e.preventDefault();
@@ -663,8 +788,11 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             
             const userName = nameInput.value.trim();
             const userEmail = emailInput.value.trim().toLowerCase();
+            const company = document.getElementById('waitlist-company').value.trim();
+            const interest = document.getElementById('waitlist-interest').value;
+            const consent = document.getElementById('waitlist-consent').checked;
 
-            if (!userEmail || !userName) return;
+            if (!userEmail || !userName || !consent) return;
 
             submitBtn.disabled = true;
             submitBtn.innerText = 'Submitting...';
@@ -673,7 +801,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 // Step A: Save to Supabase Database
                 const { error: dbError } = await _supabase
                     .from('waitlist')
-                    .insert([{ email: userEmail, name: userName }]);
+                    .insert([{ email: userEmail, name: userName, company: company || null, interest: interest || null, consent_at: new Date().toISOString() }]);
 
                 if (dbError) {
                     // Handle duplicate key error gracefully (PostgreSQL error code 23505)
@@ -705,15 +833,12 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                     }
                 }
 
-                // Step C: Fallback local queue + UI feedback
-                const localQueue = JSON.parse(localStorage.getItem('revanics_waitlist_backup') || '[]');
-                localQueue.push({ name: userName, email: userEmail, timestamp: new Date().toISOString(), synced: true });
-                localStorage.setItem('revanics_waitlist_backup', JSON.stringify(localQueue));
+                // Step C: tell the admin team (email alert), then show feedback
+                notifyAdmins('waitlist', userEmail);
 
                 toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>You've been added to the priority queue.</span>`;
                 toast.classList.remove('hidden');
-                nameInput.value = '';
-                emailInput.value = '';
+                document.getElementById('waitlist-form').reset();
                 setTimeout(() => {
                     toast.classList.add('hidden');
                 }, 5000);
@@ -759,7 +884,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 <span id="modal-stack" class="text-xs font-mono text-gray-400">Built on .NET / C# &amp; Multi-Tenant PostgreSQL</span>
                 <div class="flex gap-3 w-full sm:w-auto">
                     <button onclick="closeProductModal()" class="px-4 py-2 rounded-full border border-borderSubtle text-xs text-gray-300 hover:text-white transition-colors">Close</button>
-                    <a id="modal-cta" href="#waitlist" onclick="closeProductModal()" class="px-5 py-2 rounded-full bg-white text-black font-semibold text-xs hover:bg-cyan-400 transition-colors text-center">Request Pilot</a>
+                    <a id="modal-cta" href="#press" onclick="return requestPilot()" class="px-5 py-2 rounded-full bg-white text-black font-semibold text-xs hover:bg-cyan-400 transition-colors text-center">Request Pilot</a>
                 </div>
             </div>
         </div>
@@ -903,6 +1028,8 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
 
         function openProductModal(productKey) {
             const data = PRODUCT_DETAILS[productKey] || PRODUCT_DETAILS.legalops;
+            window.__currentProduct = PRODUCT_DETAILS[productKey] ? productKey : 'legalops';
+            const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
             const modal = document.getElementById('product-modal');
 
             document.getElementById('modal-icon-box').className = data.iconBoxClass;
@@ -927,9 +1054,9 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             const gridEl = document.getElementById('modal-grid');
             gridEl.innerHTML = data.cards.map(card => `
                 <div class="bg-darkBg border border-borderSubtle p-4 rounded-xl">
-                    <div class="${codeColor} text-xs font-mono font-semibold mb-1">${card.code}</div>
-                    <h4 class="text-white font-semibold text-sm mb-1.5">${card.heading}</h4>
-                    <p class="text-gray-400 text-xs leading-relaxed font-light">${card.body}</p>
+                    <div class="${codeColor} text-xs font-mono font-semibold mb-1">${escHtml(card.code)}</div>
+                    <h4 class="text-white font-semibold text-sm mb-1.5">${escHtml(card.heading)}</h4>
+                    <p class="text-gray-400 text-xs leading-relaxed font-light">${escHtml(card.body)}</p>
                 </div>
             `).join('');
 
@@ -960,7 +1087,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             const safeUrl = (u) => {
                 const s = String(u || '').trim();
                 if (!s) return '';
-                if (/^(https?:)?\/\//i.test(s) || /^[\w\-./]+$/.test(s)) return s;
+                if (/^(https?:)?\/\//i.test(s) || /^[\w\-./]+$/.test(s) || /^#[\w-]+$/.test(s)) return s;
                 return '';
             };
             let launchText = 'June 20, 2027';
@@ -997,6 +1124,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 ['hero_badge', 'hero_title', 'hero_subtitle'].forEach((k) => {
                     if (st[k]) document.querySelectorAll(`[data-site="${k}"]`).forEach((el) => (el.textContent = st[k]));
                 });
+                applyBanner(st);
                 if (Array.isArray(st.roadmap)) {
                     st.roadmap.forEach((ph, i) => {
                         const box = document.querySelector(`[data-phase="${i}"]`);
@@ -1013,8 +1141,48 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 }
             }
 
+            function applyBanner(st) {
+                const bar = document.getElementById('site-banner');
+                const nav = document.querySelector('nav');
+                if (!bar) return;
+                const live = st.banner_enabled && st.banner_text && (!st.banner_until || new Date(st.banner_until) > new Date());
+                let closed = '';
+                try { closed = sessionStorage.getItem('rv_banner_closed') || ''; } catch (e) {}
+                if (!live || closed === st.banner_text) return;
+                document.getElementById('site-banner-text').textContent = st.banner_text;
+                const link = document.getElementById('site-banner-link');
+                const href = safeUrl(st.banner_link);
+                if (href) {
+                    link.href = href;
+                    link.textContent = (st.banner_link_text || 'Learn more') + ' →';
+                    link.classList.remove('hidden');
+                    if (/^https?:/i.test(href) && !href.startsWith(location.origin)) { link.target = '_blank'; link.rel = 'noopener'; }
+                }
+                bar.classList.remove('hidden'); bar.classList.add('flex');
+                if (nav) nav.style.top = '40px';
+                document.getElementById('site-banner-close').onclick = () => {
+                    bar.classList.add('hidden'); bar.classList.remove('flex');
+                    if (nav) nav.style.top = '';
+                    try { sessionStorage.setItem('rv_banner_closed', st.banner_text); } catch (e) {}
+                };
+            }
+
             function applyProducts(rows) {
                 if (!rows) return;
+                // pop-up details edited in admin replace the built-in ones
+                if (typeof PRODUCT_DETAILS !== 'undefined') {
+                    rows.forEach((p) => {
+                        const d = p.details, t = PRODUCT_DETAILS[p.key];
+                        if (!d || !t) return;
+                        if (d.title) t.title = d.title;
+                        if (d.subtitle) t.subtitle = d.subtitle;
+                        if (d.overview) t.overview = d.overview;
+                        if (d.stack) t.stack = d.stack;
+                        if (d.cta_text) t.ctaText = d.cta_text;
+                        const cards = Array.isArray(d.cards) ? d.cards.filter((c) => c && (c.heading || c.body)) : [];
+                        if (cards.length) t.cards = cards.map((c) => ({ code: c.code || '', heading: c.heading || '', body: c.body || '' }));
+                    });
+                }
                 const byKey = Object.fromEntries(rows.map((r) => [r.key, r]));
                 document.querySelectorAll('[data-product]').forEach((card) => {
                     const p = byKey[card.dataset.product];

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Unsubscribe — Revanics</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=3">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:40px 16px;background:radial-gradient(ellipse 70% 45% at 50% 0%,rgba(34,211,238,.09),transparent 70%),#050508;color:#f3f4f6;font:400 15px/1.6 Inter,system-ui,sans-serif}
+  .card{width:min(440px,100%);background:#0d0e15;border:1px solid #1e202d;border-radius:20px;padding:34px 30px;text-align:left}
+  .logo{height:26px;filter:invert(1);mix-blend-mode:screen;margin-bottom:26px}
+  .k{font:600 11px/1 "JetBrains Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:#22d3ee}
+  h1{font-size:24px;font-weight:700;margin:10px 0 8px;letter-spacing:-.01em}
+  p{color:#8b8fa3}
+  a.btn{display:inline-block;margin-top:24px;padding:11px 20px;border-radius:999px;background:#22d3ee;color:#000;font-weight:600;font-size:14px;text-decoration:none}
+</style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="logo.png" alt="Revanics">
+    <p class="k" id="k">Email preferences</p>
+    <h1 id="h">One moment…</h1>
+    <p id="p">Updating your email preferences.</p>
+    <a class="btn" href="./">Back to Revanics</a>
+  </main>
+<script>
+(async () => {
+  const set = (k, h, p) => { document.getElementById('k').textContent = k; document.getElementById('h').textContent = h; document.getElementById('p').textContent = p; };
+  const token = new URLSearchParams(location.search).get('t') || '';
+  if (token === 'preview') return set('Test email', 'This is a test link', 'In real emails, this link unsubscribes the person who received it.');
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return set('Email preferences', "That link isn't complete", 'Please use the unsubscribe link exactly as it appears in the email.');
+  try {
+    const sb = supabase.createClient('https://gmpgnzhpgokosjiwjycd.supabase.co', 'sb_publishable_bTpHWlWKVaVbRq7aMF0Skg_S2Na6n6-');
+    const { data, error } = await sb.rpc('unsubscribe', { token });
+    if (error) throw error;
+    if (data) set('Unsubscribed', "You've been unsubscribed", "You won't get any more Revanics update emails. You're still on the waitlist, and you can contact us anytime if you change your mind.");
+    else set('Email preferences', "We couldn't find that subscription", 'It may already have been removed. If you keep getting emails, reply to one and ask us to remove you.');
+  } catch (e) {
+    console.error(e);
+    set('Email preferences', 'Something went wrong', 'Please try the link again in a few minutes.');
+  }
+})();
+</script>
+</body>
+</html>

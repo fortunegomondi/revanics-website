@@ -132,6 +132,24 @@ button.stat:hover{border-color:var(--line2)}
 .spin{display:inline-block;width:14px;height:14px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-2px}
 @keyframes sp{to{transform:rotate(360deg)}}
 
+details.pop{margin-top:18px;border-top:1px solid var(--line);padding-top:6px}
+details.pop>summary{cursor:pointer;list-style:none;display:flex;align-items:center;gap:8px;min-height:40px;font-size:14px;font-weight:600;color:var(--acc)}
+details.pop>summary::-webkit-details-marker{display:none}
+details.pop>summary::before{content:"▸";transition:transform .15s}
+details.pop[open]>summary::before{transform:rotate(90deg)}
+.card4{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin-top:12px}
+.msg{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.6}
+.inq h3{margin-top:10px}
+.inq.new{border-color:rgba(34,211,238,.35)}
+.side .count.hot{color:#000;background:var(--acc);border-radius:999px;padding:1px 7px;font-weight:700}
+.noterow td{background:#0a0b12}
+.note{font-size:12.5px;color:var(--mute);margin-top:4px;white-space:pre-wrap}
+.pill.warn{color:var(--warn);border-color:rgba(251,191,36,.35)}
+.act-list{list-style:none;padding:0;margin:0}
+.act-list li{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;padding:12px 16px;border-bottom:1px solid var(--line);font-size:14px}
+.act-list li:last-child{border-bottom:0}
+.act-list time{color:var(--mute);font-size:12.5px;font-family:"JetBrains Mono",monospace}
+@media(max-width:820px){.act-list li{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media(max-width:820px){
   .adm{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr}
   .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px 12px;gap:4px}
@@ -189,6 +207,11 @@ const LOGO_BUCKET = 'client-logos';
 // Address name of the Supabase Edge Function that sends admin invites
 // (shown at the end of its URL: .../functions/v1/<name>)
 const INVITE_FUNCTION = 'quick-action';
+// Edge Function that sends alerts and email updates (Brevo)
+const MAILER_FUNCTION = 'site-mailer';
+const PRODUCT_NAMES = { legalops: 'LegalOps', kryptoshield: 'KryptoShield', nexuslink: 'NexusLink', finops: 'FinOps Engine', general: 'Not sure yet' };
+const KIND_NAMES = { pilot: 'Pilot request', partnership: 'Partnership', question: 'Question' };
+const INQ_STATUSES = [['new', 'New'], ['replied', 'Replied'], ['closed', 'Closed']];
 
 // read the reset-link marker before Supabase tidies up the address bar
 const IS_RECOVERY = /type=recovery/.test(location.hash + location.search);
@@ -204,20 +227,26 @@ const state = {
   user: null,
   view: 'overview',
   waitlist: [], settings: null, clients: [], faqs: [], products: [], team: [],
+  inquiries: [], broadcasts: [], activity: [],
   errors: {},
-  wlQuery: '', wlStatus: 'all',
+  wlQuery: '', wlStatus: 'all', wlInterest: 'all', wlNote: null,
+  inqFilter: 'open',
+  emStatus: 'all', emInterest: 'all', emSubject: '', emBody: '',
   editClient: null,          // null = adding, otherwise the client id being edited
   clientFile: null,          // logo file picked in the form
 };
 
 const VIEWS = [
   ['overview', 'Overview'],
+  ['inbox', 'Inbox'],
   ['waitlist', 'Waitlist'],
+  ['emails', 'Email updates'],
   ['clients', 'Clients'],
   ['products', 'Products'],
   ['faq', 'FAQ'],
   ['settings', 'Site settings'],
   ['team', 'Admins'],
+  ['activity', 'Activity'],
 ];
 const STATUSES = [['new', 'New'], ['contacted', 'Contacted'], ['invited', 'Invited'], ['archived', 'Archived']];
 
@@ -400,6 +429,21 @@ async function loadList(table, key) {
   state.errors[key] = r.error || null;
   state[key] = r.data || [];
 }
+async function loadInquiries() {
+  const r = await sb.from('inquiries').select('*').order('created_at', { ascending: false }).range(0, 4999);
+  state.errors.inbox = r.error || null;
+  state.inquiries = r.data || [];
+}
+async function loadBroadcasts() {
+  const r = await sb.from('broadcasts').select('*').order('created_at', { ascending: false }).limit(100);
+  state.errors.emails = r.error || null;
+  state.broadcasts = r.data || [];
+}
+async function loadActivity() {
+  const r = await sb.from('activity_log').select('*').order('at', { ascending: false }).limit(300);
+  state.errors.activity = r.error || null;
+  state.activity = r.data || [];
+}
 async function loadTeam() {
   const r = await sb.rpc('admin_team');
   state.errors.team = r.error || null;
@@ -416,7 +460,7 @@ async function openApp() {
   state.view = viewFromHash();
   renderRail();
   $('#pane').innerHTML = `<p class="muted"><span class="spin"></span>&nbsp; Loading…</p>`;
-  await Promise.all([loadWaitlist(), loadSettings(), loadClients(), loadFaqs(), loadProducts()]);
+  await Promise.all([loadWaitlist(), loadSettings(), loadClients(), loadFaqs(), loadProducts(), loadInquiries(), loadBroadcasts()]);
   render();
 }
 
@@ -429,13 +473,18 @@ function go(view) {
   state.view = view;
   history.replaceState(null, '', '#/' + view);
   render();
+  const fresh = { activity: loadActivity, inbox: loadInquiries, emails: loadBroadcasts }[view];
+  if (fresh) fresh().then(() => { if (state.view === view) render(); });
   $('#pane').focus({ preventScroll: true });
   window.scrollTo(0, 0);
 }
 function renderRail() {
   $('#rail').innerHTML = VIEWS.map(([k, label]) => {
-    const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : k === 'team' ? state.team.length : null;
-    return `<button type="button" data-go="${k}"${state.view === k ? ' aria-current="page"' : ''}><span>${label}</span>${n != null && state.user && !state.errors[k === 'faq' ? 'faqs' : k] ? `<span class="count">${n}</span>` : ''}</button>`;
+    const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : k === 'team' ? state.team.length
+      : k === 'inbox' ? state.inquiries.filter((x) => x.status === 'new').length : null;
+    const hot = k === 'inbox' && n > 0;
+    const show = n != null && state.user && !state.errors[k === 'faq' ? 'faqs' : k] && (k !== 'inbox' || n > 0);
+    return `<button type="button" data-go="${k}"${state.view === k ? ' aria-current="page"' : ''}><span>${label}</span>${show ? `<span class="count${hot ? ' hot' : ''}"${hot ? ` aria-label="${n} new"` : ''}>${n}</span>` : ''}</button>`;
   }).join('');
 }
 $('#rail').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -449,9 +498,10 @@ function setupWarning(key, what) {
 
 function render() {
   renderRail();
-  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam }[state.view];
+  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam, inbox: vInbox, emails: vEmails, activity: vActivity }[state.view];
   $('#pane').innerHTML = v();
   if (state.view === 'waitlist') renderWlRows();
+  if (state.view === 'emails') updateEmCount();
   if (state.view === 'clients') updateClientPreview();
 }
 
@@ -471,8 +521,8 @@ function vOverview() {
     ${setupWarning('waitlist', 'waitlist')}
     <div class="stats">
       <div class="stat acc"><b>${w.length}</b><span>Waitlist sign-ups</span></div>
-      <div class="stat"><b>${nWeek}</b><span>In the last 7 days</span></div>
-      <div class="stat"><b>${nToday}</b><span>Today</span></div>
+      <div class="stat"><b>${nWeek}</b><span>In the last 7 days · ${nToday} today</span></div>
+      <button class="stat${state.inquiries.some((x) => x.status === 'new') ? ' acc' : ''}" type="button" data-go="inbox"><b>${state.inquiries.filter((x) => x.status === 'new').length}</b><span>New enquiries in the inbox</span></button>
       <div class="stat"><b>${days}</b><span>Days to launch${launch ? ` · ${esc(fmtDate(launch, false))}` : ''}</span></div>
     </div>
 
@@ -496,7 +546,8 @@ function wlFiltered() {
   const q = state.wlQuery.trim().toLowerCase();
   return state.waitlist.filter((r) =>
     (state.wlStatus === 'all' || (r.status || 'new') === state.wlStatus) &&
-    (!q || (r.email || '').toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q)));
+    (state.wlInterest === 'all' || (r.interest || 'none') === state.wlInterest) &&
+    (!q || [r.email, r.name, r.company, r.notes].some((v) => (v || '').toLowerCase().includes(q))));
 }
 function vWaitlist() {
   return `
@@ -516,9 +567,21 @@ function vWaitlist() {
         <option value="all">All statuses</option>
         ${STATUSES.map(([k, l]) => `<option value="${k}"${state.wlStatus === k ? ' selected' : ''}>${l}</option>`).join('')}
       </select>
+      <select id="wl-i" aria-label="Filter by product interest">
+        <option value="all">Any product</option>
+        ${Object.entries(PRODUCT_NAMES).map(([k, l]) => `<option value="${k}"${state.wlInterest === k ? ' selected' : ''}>${l}</option>`).join('')}
+        <option value="none"${state.wlInterest === 'none' ? ' selected' : ''}>Didn't say</option>
+      </select>
       <span class="muted" id="wl-count" style="font-size:13px"></span>
     </div>
-    <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Name</th><th>Email</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="wl-body"></tbody></table></div>`;
+    <div class="tblwrap"><table class="tbl stack"><thead><tr><th>Name</th><th>Email</th><th>Interested in</th><th>Joined</th><th>Status</th><th></th></tr></thead><tbody id="wl-body"></tbody></table></div>
+
+    <h2>Data requests</h2>
+    <form class="panel" id="f-erase" novalidate>
+      <h3>Delete someone's data</h3>
+      <p class="hint">If a person asks Revanics to delete their personal data (Kenya Data Protection Act), enter their email. It permanently removes them from the waitlist and the inbox, and the request is recorded in Activity.</p>
+      <div class="tools" style="margin:14px 0 0"><input id="er-email" type="email" placeholder="their@email.com" aria-label="Email of the person" style="max-width:340px"><button class="btn danger sm" type="submit">Delete their data</button></div>
+    </form>`;
 }
 function renderWlRows() {
   const rows = wlFiltered();
@@ -527,21 +590,28 @@ function renderWlRows() {
   $('#wl-count').textContent = rows.length === state.waitlist.length ? `${rows.length} people` : `${rows.length} of ${state.waitlist.length}`;
   body.innerHTML = rows.length ? rows.map((r) => `
     <tr>
-      <td data-l="Name">${esc(r.name || '—')}</td>
-      <td data-l="Email"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a></td>
+      <td data-l="Name"><b>${esc(r.name || '—')}</b>${r.company ? `<br><span class="muted" style="font-size:13px">${esc(r.company)}</span>` : ''}${r.notes && state.wlNote !== r.email ? `<div class="note">📝 ${esc(r.notes)}</div>` : ''}</td>
+      <td data-l="Email"><a href="mailto:${esc(r.email)}">${esc(r.email)}</a>${r.unsubscribed ? ' <span class="pill warn" title="Won\'t receive email updates">Unsubscribed</span>' : ''}</td>
+      <td data-l="Interest">${esc(PRODUCT_NAMES[r.interest] || '—')}</td>
       <td data-l="Joined" class="muted">${esc(fmtDate(r.created_at))}</td>
       <td data-l="Status"><select data-act="wl-status" data-email="${esc(r.email)}" aria-label="Status for ${esc(r.email)}">
         ${STATUSES.map(([k, l]) => `<option value="${k}"${(r.status || 'new') === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
-      <td class="n"><button class="lnk danger" type="button" data-act="wl-del" data-email="${esc(r.email)}">Remove</button></td>
-    </tr>`).join('')
-    : `<tr><td colspan="5" class="empty">${state.waitlist.length ? 'Nobody matches that search.' : 'No sign-ups yet.'}</td></tr>`;
+      <td class="n"><button class="lnk" type="button" data-act="wl-note" data-email="${esc(r.email)}">${r.notes ? 'Edit note' : 'Add note'}</button> &nbsp; <button class="lnk danger" type="button" data-act="wl-del" data-email="${esc(r.email)}">Remove</button></td>
+    </tr>${state.wlNote === r.email ? `
+    <tr class="noterow"><td colspan="6">
+      <label for="wl-note-text" style="margin-top:4px">Private note about ${esc(r.name || r.email)} (only admins see this)</label>
+      <textarea id="wl-note-text" rows="3">${esc(r.notes || '')}</textarea>
+      <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-act="wl-note-save" data-email="${esc(r.email)}">Save note</button><button class="btn ghost sm" type="button" data-act="wl-note-cancel">Cancel</button></div>
+    </td></tr>` : ''}`).join('')
+    : `<tr><td colspan="6" class="empty">${state.waitlist.length ? 'Nobody matches that search.' : 'No sign-ups yet.'}</td></tr>`;
 }
 function downloadCsv() {
   const rows = wlFiltered();
   if (!rows.length) return toast('Nothing to download.', 'bad');
   const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-  const lines = [['Name', 'Email', 'Joined (Nairobi time)', 'Status'].map(q).join(',')]
-    .concat(rows.map((r) => [r.name, r.email, fmtDate(r.created_at), (STATUSES.find(([k]) => k === (r.status || 'new')) || [, r.status])[1]].map(q).join(',')));
+  const lines = [['Name', 'Email', 'Company', 'Interested in', 'Joined (Nairobi time)', 'Status', 'Unsubscribed', 'Consent given', 'Notes'].map(q).join(',')]
+    .concat(rows.map((r) => [r.name, r.email, r.company, PRODUCT_NAMES[r.interest] || '', fmtDate(r.created_at),
+      (STATUSES.find(([k]) => k === (r.status || 'new')) || [, r.status])[1], r.unsubscribed ? 'Yes' : 'No', r.consent_at ? fmtDate(r.consent_at) : '', r.notes].map(q).join(',')));
   const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: `revanics-waitlist-${dayKey(Date.now())}.csv` });
   document.body.appendChild(a); a.click(); a.remove();
@@ -676,7 +746,7 @@ function vProducts() {
   return `
     <p class="kicker">Products</p>
     <h1>Product cards</h1>
-    <p class="lead">The four cards in "Core Software Products". Changes show on the site straight away. The details pop-up behind "Inspect Platform Capabilities" stays as written in the page code.</p>
+    <p class="lead">The four cards in "Core Software Products", and the pop-up each one opens with "Inspect Platform Capabilities". Changes show on the site straight away.</p>
     ${setupWarning('products', 'products')}
     ${list.length ? list.map((p) => `
       <form class="panel" data-product="${esc(p.key)}" novalidate>
@@ -688,8 +758,33 @@ function vProducts() {
         <label for="p-${esc(p.key)}-desc">Description</label><textarea id="p-${esc(p.key)}-desc" name="description" rows="4">${esc(p.description || '')}</textarea>
         <label for="p-${esc(p.key)}-tags">Feature tags (separate with commas)</label><input id="p-${esc(p.key)}-tags" name="tags" value="${esc((p.tags || []).join(', '))}">
         <label class="chk"><input type="checkbox" name="visible"${p.visible ? ' checked' : ''}> Show this card on the website</label>
+        ${popupFields(p)}
         <div class="acts"><button class="btn sm" type="submit">Save ${esc(p.title)}</button></div>
       </form>`).join('') : (state.errors.products ? '' : `<p class="empty">No products found. Run <code>supabase-setup.sql</code> to add the four current products.</p>`)}`;
+}
+function popupFields(p) {
+  const d = p.details || {};
+  const cards = [0, 1, 2, 3].map((i) => (d.cards || [])[i] || {});
+  const k = esc(p.key);
+  return `<details class="pop"><summary>Pop-up details</summary>
+    <div class="g2">
+      <div><label for="d-${k}-title">Pop-up title</label><input id="d-${k}-title" name="d_title" value="${esc(d.title || '')}" placeholder="${esc(p.title)}"></div>
+      <div><label for="d-${k}-sub">Line under the title</label><input id="d-${k}-sub" name="d_subtitle" value="${esc(d.subtitle || '')}"></div>
+    </div>
+    <label for="d-${k}-ov">Overview</label><textarea id="d-${k}-ov" name="d_overview" rows="4">${esc(d.overview || '')}</textarea>
+    <div class="g2">
+      <div><label for="d-${k}-stack">Technology line (bottom left)</label><input id="d-${k}-stack" name="d_stack" value="${esc(d.stack || '')}"></div>
+      <div><label for="d-${k}-cta">Button text</label><input id="d-${k}-cta" name="d_cta" value="${esc(d.cta_text || '')}" placeholder="Request Pilot"><p class="hint">The button opens the enquiry form with this product chosen.</p></div>
+    </div>
+    ${cards.map((c, i) => `<div class="card4">
+      <div class="g2">
+        <div><label for="d-${k}-c${i}-code">Box ${i + 1} label</label><input id="d-${k}-c${i}-code" name="d_c${i}_code" value="${esc(c.code || '')}" placeholder="0${i + 1} // TOPIC"></div>
+        <div><label for="d-${k}-c${i}-h">Heading</label><input id="d-${k}-c${i}-h" name="d_c${i}_heading" value="${esc(c.heading || '')}"></div>
+      </div>
+      <label for="d-${k}-c${i}-b">Text</label><textarea id="d-${k}-c${i}-b" name="d_c${i}_body" rows="2" style="min-height:64px">${esc(c.body || '')}</textarea>
+    </div>`).join('')}
+    <p class="hint">Empty fields keep the text that's already on the website. Leave a box's heading and text empty to drop that box.</p>
+  </details>`;
 }
 async function saveProduct(form, btn) {
   const key = form.dataset.product;
@@ -702,6 +797,13 @@ async function saveProduct(form, btn) {
     visible: el('visible').checked,
     updated_at: new Date().toISOString(),
   };
+  if (el('d_overview')) {
+    const v = (n) => el(n).value.trim();
+    row.details = {
+      title: v('d_title'), subtitle: v('d_subtitle'), overview: v('d_overview'), stack: v('d_stack'), cta_text: v('d_cta'),
+      cards: [0, 1, 2, 3].map((i) => ({ code: v(`d_c${i}_code`), heading: v(`d_c${i}_heading`), body: v(`d_c${i}_body`) })).filter((c) => c.heading || c.body),
+    };
+  }
   if (!row.title) return toast('The product needs a name.', 'bad');
   busy(btn, true);
   const { error } = await sb.from('products').update(row).eq('key', key);
@@ -780,6 +882,17 @@ function vSettings() {
         </div>
       </div>
       <div class="panel">
+        <h3>Announcement banner</h3>
+        <p class="hint">A thin strip above the menu on every visit, e.g. "Now accepting LegalOps pilot firms". Visitors can close it.</p>
+        <label class="chk"><input type="checkbox" id="bn-on"${s.banner_enabled ? ' checked' : ''}> Show the banner on the website</label>
+        <label for="bn-text">Message</label><input id="bn-text" maxlength="140" value="${esc(s.banner_text || '')}" placeholder="Now accepting LegalOps pilot firms">
+        <div class="g2">
+          <div><label for="bn-link">Link (optional)</label><input id="bn-link" value="${esc(s.banner_link || '')}" placeholder="#press  or  https://…"><p class="hint"><code>#press</code> jumps to the enquiry form, <code>#waitlist</code> to the waitlist.</p></div>
+          <div><label for="bn-link-text">Link text</label><input id="bn-link-text" maxlength="40" value="${esc(s.banner_link_text || '')}" placeholder="Request a pilot"></div>
+        </div>
+        <div class="g2"><div><label for="bn-until">Hide automatically after (optional)</label><input id="bn-until" type="date" value="${esc(s.banner_until ? nairobiParts(s.banner_until).date : '')}"></div></div>
+      </div>
+      <div class="panel">
         <h3>Top of the page</h3>
         <label for="st-badge">Small badge</label><input id="st-badge" value="${esc(s.hero_badge || '')}">
         <label for="st-title">Headline</label><input id="st-title" value="${esc(s.hero_title || '')}">
@@ -816,12 +929,18 @@ async function saveSettings(btn) {
     hero_badge: $('#st-badge').value.trim() || null,
     hero_title: $('#st-title').value.trim() || null,
     hero_subtitle: $('#st-sub').value.trim() || null,
+    banner_enabled: $('#bn-on').checked,
+    banner_text: $('#bn-text').value.trim() || null,
+    banner_link: $('#bn-link').value.trim() || null,
+    banner_link_text: $('#bn-link-text').value.trim() || null,
+    banner_until: $('#bn-until').value ? new Date(`${$('#bn-until').value}T23:59:59+03:00`).toISOString() : null,
     roadmap: [0, 1, 2, 3].map((i) => ({
       label: $(`#ph-${i}-label`).value.trim(), status: $(`#ph-${i}-status`).value.trim(),
       title: $(`#ph-${i}-title`).value.trim(), body: $(`#ph-${i}-body`).value.trim(),
     })),
     updated_at: new Date().toISOString(),
   };
+  if (row.banner_enabled && !row.banner_text) return toast('Write the banner message, or untick "Show the banner".', 'bad');
   busy(btn, true);
   const { error } = await sb.from('site_settings').upsert(row);
   if (error) { busy(btn, false); return fail('Could not save settings', error); }
@@ -854,6 +973,12 @@ function vTeam() {
         <td data-l="Status">${teamStatus(a)}</td>
         <td class="n">${a.email === me ? '' : `${a.password_set_at ? '' : `<button class="lnk" type="button" data-act="team-resend" data-email="${esc(a.email)}">Resend invite</button> &nbsp; `}<button class="lnk danger" type="button" data-act="team-remove" data-email="${esc(a.email)}">Remove</button>`}</td>
       </tr>`).join('')}</tbody></table>` : `<p class="empty">${state.errors.team ? 'The admin list will show here once invites are set up.' : 'No admins found.'}</p>`}</div>
+
+    ${state.me ? `<div class="panel">
+      <h3>Email alerts</h3>
+      <label class="chk"><input type="checkbox" data-act="me-alerts"${state.me.alerts !== false ? ' checked' : ''}> Email me when someone joins the waitlist or sends an enquiry</label>
+      <p class="hint">Each admin chooses for themselves. Alerts are sent by the <code>${MAILER_FUNCTION}</code> function once Brevo is set up.</p>
+    </div>` : ''}
 
     <h2>Invite an admin</h2>
     <form class="panel" id="f-invite" novalidate>
@@ -892,6 +1017,147 @@ async function sendInvite(btn) {
   } catch (e) { busy(btn, false); toast(e.message, 'bad'); }
 }
 
+/* ---------------- Inbox (enquiries) ---------------- */
+function inqFiltered() {
+  const f = state.inqFilter;
+  return state.inquiries.filter((x) => f === 'all' || (f === 'open' ? x.status !== 'closed' : x.status === f));
+}
+function vInbox() {
+  const list = inqFiltered();
+  const counts = Object.fromEntries(INQ_STATUSES.map(([k]) => [k, state.inquiries.filter((x) => x.status === k).length]));
+  const warn = state.errors.inbox ? (missingTable(state.errors.inbox)
+    ? `<div class="flash">The inbox isn't set up yet. Run <code>supabase-features.sql</code> in Supabase → SQL Editor, then reload.</div>`
+    : `<div class="flash bad">Couldn't load the inbox: ${esc(state.errors.inbox.message)}</div>`) : '';
+  return `
+    <p class="kicker">Inbox</p>
+    <div class="head"><h1>Enquiries</h1><button class="btn ghost sm" type="button" data-act="inq-refresh">Refresh</button></div>
+    <p class="lead">Pilot requests, partnership enquiries and questions sent from the contact form on the website. Mark each one as replied or closed as you go.</p>
+    ${warn}
+    <div class="tools">
+      <select id="inq-f" aria-label="Show">
+        <option value="open"${state.inqFilter === 'open' ? ' selected' : ''}>Open (${counts.new + counts.replied})</option>
+        ${INQ_STATUSES.map(([k, l]) => `<option value="${k}"${state.inqFilter === k ? ' selected' : ''}>${l} (${counts[k]})</option>`).join('')}
+        <option value="all"${state.inqFilter === 'all' ? ' selected' : ''}>All (${state.inquiries.length})</option>
+      </select>
+    </div>
+    ${list.length ? list.map((q) => {
+      const subject = encodeURIComponent(`Re: your Revanics ${(KIND_NAMES[q.kind] || 'enquiry').toLowerCase()}${q.product && q.product !== 'general' ? ` (${PRODUCT_NAMES[q.product]})` : ''}`);
+      const bodyTxt = encodeURIComponent(`Hi ${(q.name || '').split(' ')[0]},\n\n`);
+      return `<div class="panel inq${q.status === 'new' ? ' new' : ''}">
+        <div class="faqhead">
+          <span><span class="pill${q.status === 'new' ? ' on' : ''}">${esc(KIND_NAMES[q.kind] || q.kind)}</span>${q.product ? ` <span class="pill">${esc(PRODUCT_NAMES[q.product] || q.product)}</span>` : ''}</span>
+          <span class="muted" style="font-size:13px">${esc(fmtDate(q.created_at))}</span>
+        </div>
+        <h3>${esc(q.name)}${q.role || q.company ? ` <span class="muted" style="font-weight:400">· ${esc([q.role, q.company].filter(Boolean).join(', '))}</span>` : ''}</h3>
+        <a href="mailto:${esc(q.email)}" class="lnk plain" style="text-decoration:none">${esc(q.email)}</a>
+        ${q.message ? `<div class="msg">${esc(q.message)}</div>` : ''}
+        <div class="g2" style="margin-top:4px">
+          <div><label for="inq-st-${q.id}">Status</label><select id="inq-st-${q.id}" data-act="inq-status" data-id="${q.id}">${INQ_STATUSES.map(([k, l]) => `<option value="${k}"${q.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div><label for="inq-n-${q.id}">Private note</label><textarea id="inq-n-${q.id}" rows="2" style="min-height:42px" placeholder="e.g. Call booked for Tuesday">${esc(q.notes || '')}</textarea></div>
+        </div>
+        <div class="acts">
+          <a class="btn sm" href="mailto:${esc(q.email)}?subject=${subject}&body=${bodyTxt}" data-act="inq-reply" data-id="${q.id}">Reply by email</a>
+          <button class="btn ghost sm" type="button" data-act="inq-note" data-id="${q.id}">Save note</button>
+          <span class="sp"></span>
+          <button class="lnk danger" type="button" data-act="inq-del" data-id="${q.id}">Delete</button>
+        </div>
+      </div>`;
+    }).join('') : `<div class="tblwrap"><p class="empty">${state.inquiries.length ? 'Nothing here with that filter.' : 'No enquiries yet. They arrive here from the contact form on the website.'}</p></div>`}`;
+}
+
+/* ---------------- Email updates ---------------- */
+function emAudience() {
+  return state.waitlist.filter((r) => !r.unsubscribed &&
+    (state.emStatus === 'all' || (r.status || 'new') === state.emStatus) &&
+    (state.emInterest === 'all' || r.interest === state.emInterest));
+}
+function updateEmCount() {
+  const n = emAudience().length, el = $('#em-count'), btn = $('[data-act="em-send"]');
+  if (el) el.textContent = `${n} ${n === 1 ? 'person' : 'people'} will get this. People who unsubscribed are left out automatically.`;
+  if (btn) { btn.textContent = `Send to ${n} ${n === 1 ? 'person' : 'people'}`; btn.disabled = !n; }
+}
+function vEmails() {
+  const warn = state.errors.emails ? (missingTable(state.errors.emails)
+    ? `<div class="flash">Email updates aren't set up yet. Run <code>supabase-features.sql</code> in Supabase → SQL Editor, then reload.</div>`
+    : `<div class="flash bad">Couldn't load past emails: ${esc(state.errors.emails.message)}</div>`) : '';
+  const aud = (a) => [a?.status && a.status !== 'all' ? (STATUSES.find(([k]) => k === a.status) || [, a.status])[1] : 'Everyone',
+    a?.interest && a.interest !== 'all' ? PRODUCT_NAMES[a.interest] || a.interest : ''].filter(Boolean).join(' · ');
+  return `
+    <p class="kicker">Email updates</p>
+    <h1>Email the waitlist</h1>
+    <p class="lead">Send news to people on the waitlist, such as "Alpha is open" or "Launch date confirmed". Each email greets the person by first name and ends with an unsubscribe link.</p>
+    ${warn}
+    <form class="panel" id="f-email" novalidate>
+      <h3>Who gets it</h3>
+      <div class="g2">
+        <div><label for="em-status">Waitlist status</label><select id="em-status"><option value="all">Everyone</option>${STATUSES.map(([k, l]) => `<option value="${k}"${state.emStatus === k ? ' selected' : ''}>Only "${l}"</option>`).join('')}</select></div>
+        <div><label for="em-interest">Product interest</label><select id="em-interest"><option value="all">Any product</option>${Object.entries(PRODUCT_NAMES).map(([k, l]) => `<option value="${k}"${state.emInterest === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <p class="hint" id="em-count"></p>
+      <label for="em-subject">Subject</label><input id="em-subject" maxlength="200" value="${esc(state.emSubject)}" placeholder="Revanics LegalOps alpha is open">
+      <label for="em-body">Message</label><textarea id="em-body" rows="10" placeholder="Write as you would in a normal email. Leave a blank line between paragraphs. Links become clickable.">${esc(state.emBody)}</textarea>
+      <p class="hint">Plain text. "Hi first-name," is added at the top for you, and the unsubscribe link at the bottom.</p>
+      <div class="acts"><button class="btn ghost" type="button" data-act="em-test">Send a test to me</button><button class="btn" type="button" data-act="em-send">Send</button></div>
+    </form>
+
+    <h2>Sent</h2>
+    <div class="tblwrap">${state.broadcasts.length ? `<table class="tbl stack"><thead><tr><th>Subject</th><th>To</th><th>Delivered</th><th>Sent by</th><th>When</th></tr></thead><tbody>
+      ${state.broadcasts.map((b) => `<tr><td data-l="Subject"><b>${esc(b.subject)}</b></td><td data-l="To">${esc(aud(b.audience))}</td>
+        <td data-l="Delivered">${b.sent_count}${b.failed ? ` <span class="pill warn">${b.failed} failed</span>` : ''}</td><td data-l="Sent by" class="muted">${esc(b.sent_by || '')}</td><td data-l="When" class="muted">${esc(fmtDate(b.created_at))}</td></tr>`).join('')}
+      </tbody></table>` : `<p class="empty">Nothing sent yet.</p>`}</div>`;
+}
+async function mailerCall(body) {
+  const { data, error } = await sb.functions.invoke(MAILER_FUNCTION, { body });
+  if (!error) return data;
+  let msg = error.message;
+  const status = error.context?.status;
+  try { const j = await error.context.json(); if (j && (j.error || j.message || j.msg)) msg = j.error || j.message || j.msg; } catch {}
+  if (status === 404) msg = `No Edge Function named ${MAILER_FUNCTION} was found in Supabase. Check its address under Edge Functions.`;
+  else if (/Failed to send a request/i.test(msg)) msg = `Couldn't reach the ${MAILER_FUNCTION} function. Check it's deployed with that exact address and that "Verify JWT" is off.`;
+  throw new Error(msg);
+}
+
+/* ---------------- Activity log ---------------- */
+const TARGET_NAMES = { clients: 'client', faqs: 'FAQ question', products: 'product', site_settings: 'site settings', waitlist: 'waitlist entry', inquiries: 'enquiry', admins: 'admin', broadcasts: 'email update', person: 'all data for' };
+function nameFor(email) {
+  const a = state.team.find((x) => x.email === email);
+  return a?.name || email || 'Someone';
+}
+function describe(a) {
+  const who = `<b>${esc(nameFor(a.actor_email))}</b>`;
+  const t = TARGET_NAMES[a.target] || a.target;
+  const label = a.label ? ` <b>${esc(a.label)}</b>` : '';
+  const keys = a.details && typeof a.details === 'object' ? Object.keys(a.details) : [];
+  const nice = (k) => k.replace(/^d_/, '').replace(/_/g, ' ');
+  switch (a.action) {
+    case 'insert': return `${who} added ${t}${label}`;
+    case 'delete': return `${who} deleted ${t}${label}`;
+    case 'update':
+      if (keys.length === 1 && keys[0] === 'sort_order') return `${who} reordered ${t}${label}`;
+      if (keys.length === 1 && keys[0] === 'visible') return `${who} ${a.details.visible ? 'showed' : 'hid'} ${t}${label}`;
+      if (a.target === 'site_settings') return `${who} changed site settings <span class="muted">(${esc(keys.map(nice).join(', '))})</span>`;
+      return `${who} changed ${t}${label}${keys.length ? ` <span class="muted">(${esc(keys.map(nice).join(', '))})</span>` : ''}`;
+    case 'invite': return `${who} invited${label} as an admin`;
+    case 'resend': return `${who} resent the admin invite to${label}`;
+    case 'remove': return `${who} removed admin${label}`;
+    case 'send': return `${who} sent the email update${label} to ${a.details?.sent ?? 0} people${a.details?.failed ? ` (${a.details.failed} failed)` : ''}`;
+    case 'erase': return `${who} deleted all personal data for${label} <span class="muted">(${a.details?.waitlist ?? 0} waitlist, ${a.details?.enquiries ?? 0} enquiries)</span>`;
+    default: return `${who} ${esc(a.action)} ${t}${label}`;
+  }
+}
+function vActivity() {
+  const warn = state.errors.activity ? (missingTable(state.errors.activity)
+    ? `<div class="flash">The activity log isn't set up yet. Run <code>supabase-features.sql</code> in Supabase → SQL Editor, then reload.</div>`
+    : `<div class="flash bad">Couldn't load activity: ${esc(state.errors.activity.message)}</div>`) : '';
+  return `
+    <p class="kicker">Activity</p>
+    <h1>Activity</h1>
+    <p class="lead">Who changed what in this admin, newest first (last 300 changes). Visitors joining the waitlist or sending enquiries aren't listed here.</p>
+    ${warn}
+    <div class="tblwrap">${state.activity.length ? `<ul class="act-list">${state.activity.map((a) => `<li><time>${esc(fmtDate(a.at))}</time><span>${describe(a)}</span></li>`).join('')}</ul>`
+      : `<p class="empty">${state.errors.activity ? '' : 'No changes recorded yet.'}</p>`}</div>`;
+}
+
 /* ---------------- one set of listeners for the work area ---------------- */
 const pane = $('#pane');
 
@@ -918,6 +1184,66 @@ pane.addEventListener('click', async (e) => {
     if (!data || !data.length) return toast("Nothing was removed. Check that supabase-setup.sql has been run.", 'bad');
     state.waitlist = state.waitlist.filter((r) => r.email !== email);
     renderRail(); renderWlRows(); toast(`${email} removed`);
+  }
+
+  if (act === 'wl-note') { state.wlNote = b.dataset.email; renderWlRows(); $('#wl-note-text')?.focus(); }
+  if (act === 'wl-note-cancel') { state.wlNote = null; renderWlRows(); }
+  if (act === 'wl-note-save') {
+    const email = b.dataset.email, notes = $('#wl-note-text').value.trim() || null;
+    busy(b, true);
+    const { data, error } = await sb.from('waitlist').update({ notes }).eq('email', email).select();
+    if (error || !data?.length) { busy(b, false); return fail('Could not save the note', error || 'not saved'); }
+    const r = state.waitlist.find((x) => x.email === email); if (r) r.notes = notes;
+    state.wlNote = null; renderWlRows(); toast('Note saved');
+  }
+
+  if (act === 'inq-refresh') { busy(b, true, 'Refreshing…'); await loadInquiries(); render(); toast('Inbox refreshed'); }
+  if (act === 'inq-note') {
+    const notes = $(`#inq-n-${id}`).value.trim() || null;
+    busy(b, true);
+    const { error } = await sb.from('inquiries').update({ notes }).eq('id', id);
+    busy(b, false);
+    if (error) return fail('Could not save the note', error);
+    const q = state.inquiries.find((x) => x.id === id); if (q) q.notes = notes;
+    toast('Note saved');
+  }
+  if (act === 'inq-reply') {
+    // the email app opens; offer to mark it replied
+    const q = state.inquiries.find((x) => x.id === id);
+    if (q && q.status === 'new') setTimeout(async () => {
+      if (!confirm(`Mark the enquiry from ${q.name} as replied?`)) return;
+      const { error } = await sb.from('inquiries').update({ status: 'replied' }).eq('id', id);
+      if (error) return fail('Could not update', error);
+      q.status = 'replied'; render(); toast('Marked as replied');
+    }, 400);
+  }
+  if (act === 'inq-del') {
+    const q = state.inquiries.find((x) => x.id === id);
+    if (!q || !confirm(`Delete the enquiry from ${q.name}? This can't be undone.`)) return;
+    const { error } = await sb.from('inquiries').delete().eq('id', id);
+    if (error) return fail('Could not delete', error);
+    state.inquiries = state.inquiries.filter((x) => x.id !== id);
+    render(); toast('Enquiry deleted');
+  }
+
+  if (act === 'em-test' || act === 'em-send') {
+    const subject = $('#em-subject').value.trim(), body = $('#em-body').value.trim();
+    if (!subject || !body) return toast('Add a subject and a message first.', 'bad');
+    if (act === 'em-send') {
+      const n = emAudience().length;
+      if (!n) return toast('Nobody matches that audience.', 'bad');
+      if (!confirm(`Send "${subject}" to ${n} ${n === 1 ? 'person' : 'people'} now? This can't be undone.`)) return;
+    }
+    busy(b, true, act === 'em-test' ? 'Sending test…' : 'Sending…');
+    try {
+      const r = await mailerCall({ action: act === 'em-test' ? 'test' : 'broadcast', subject, body, audience: { status: state.emStatus, interest: state.emInterest } });
+      if (act === 'em-test') { busy(b, false); toast(`Test sent to ${state.user.email}`); }
+      else {
+        state.emSubject = ''; state.emBody = '';
+        await loadBroadcasts(); render();
+        toast(r?.failed ? `Sent to ${r.sent}. ${r.failed} could not be delivered.` : `Sent to ${r?.sent ?? 0} people`, r?.failed ? 'bad' : 'good');
+      }
+    } catch (err) { busy(b, false); toast(err.message, 'bad'); }
   }
 
   if (act === 'cl-edit') { state.editClient = id; state.clientFile = null; render(); $('#client-form-title').scrollIntoView({ behavior: 'smooth' }); $('#cl-name').focus({ preventScroll: true }); }
@@ -962,6 +1288,22 @@ pane.addEventListener('click', async (e) => {
 pane.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.id === 'wl-s') { state.wlStatus = t.value; renderWlRows(); }
+  if (t.id === 'wl-i') { state.wlInterest = t.value; renderWlRows(); }
+  if (t.id === 'inq-f') { state.inqFilter = t.value; render(); }
+  if (t.id === 'em-status') { state.emStatus = t.value; updateEmCount(); }
+  if (t.id === 'em-interest') { state.emInterest = t.value; updateEmCount(); }
+  if (t.dataset.act === 'inq-status') {
+    const { error } = await sb.from('inquiries').update({ status: t.value }).eq('id', t.dataset.id);
+    if (error) return fail('Could not change status', error);
+    const q = state.inquiries.find((x) => x.id === t.dataset.id); if (q) q.status = t.value;
+    toast(`Marked as ${t.value}`); render();
+  }
+  if (t.dataset.act === 'me-alerts') {
+    const { error } = await sb.rpc('set_my_alerts', { on_off: t.checked });
+    if (error) { t.checked = !t.checked; return fail('Could not change alerts', error); }
+    if (state.me) state.me.alerts = t.checked;
+    toast(t.checked ? "You'll get email alerts" : 'Email alerts turned off');
+  }
   if (t.dataset.act === 'wl-status') {
     const email = t.dataset.email, status = t.value;
     const { data, error } = await sb.from('waitlist').update({ status }).eq('email', email).select();
@@ -984,6 +1326,8 @@ pane.addEventListener('change', async (e) => {
 pane.addEventListener('input', (e) => {
   if (e.target.id === 'wl-q') { state.wlQuery = e.target.value; renderWlRows(); }
   if (e.target.id === 'cl-name') updateClientPreview();
+  if (e.target.id === 'em-subject') state.emSubject = e.target.value;
+  if (e.target.id === 'em-body') state.emBody = e.target.value;
 });
 
 pane.addEventListener('submit', (e) => {
@@ -993,9 +1337,24 @@ pane.addEventListener('submit', (e) => {
   else if (f.id === 'f-settings') saveSettings(btn);
   else if (f.id === 'f-faq-new') saveFaq(f, btn, true);
   else if (f.id === 'f-invite') sendInvite(btn);
+  else if (f.id === 'f-erase') eraseData(btn);
   else if (f.dataset.faq) saveFaq(f, btn, false);
   else if (f.dataset.product) saveProduct(f, btn);
 });
+
+async function eraseData(btn) {
+  const email = $('#er-email').value.trim().toLowerCase();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return toast('Enter the email address of the person.', 'bad');
+  if (!confirm(`Permanently delete everything Revanics holds for ${email} (waitlist entry and enquiries)? This can't be undone.`)) return;
+  busy(btn, true, 'Deleting…');
+  const { data, error } = await sb.rpc('delete_person_data', { target_email: email });
+  busy(btn, false);
+  if (error) return fail('Could not delete', error);
+  await Promise.all([loadWaitlist(), loadInquiries()]); render();
+  const n = (data?.waitlist || 0) + (data?.enquiries || 0);
+  const w = data?.waitlist || 0, q = data?.enquiries || 0;
+  toast(n ? `Deleted ${w} waitlist ${w === 1 ? 'entry' : 'entries'} and ${q} ${q === 1 ? 'enquiry' : 'enquiries'}` : `Nothing was stored for ${email}`);
+}
 
 /* ---------------- start ---------------- */
 let recovering = IS_RECOVERY;
