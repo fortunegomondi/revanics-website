@@ -868,8 +868,12 @@ async function teamCall(body) {
   });
   if (!error) return data;
   let msg = error.message;
-  try { const j = await error.context.json(); if (j && j.error) msg = j.error; } catch {}
-  if (/Failed to send a request|not found|404/i.test(msg)) msg = "The invite-admin Edge Function isn't deployed yet. See the setup steps.";
+  const status = error.context?.status;
+  try { const j = await error.context.json(); if (j && (j.error || j.message || j.msg)) msg = j.error || j.message || j.msg; } catch {}
+  if (status === 404) msg = "No Edge Function named invite-admin was found in Supabase. Check its name under Edge Functions.";
+  else if (status === 401 && !/sign in/i.test(msg)) msg = `Supabase refused the request (401: ${msg}). In the function's Details, check "Verify JWT" settings, then sign out and in again.`;
+  else if (/Failed to send a request/i.test(msg)) msg = "Couldn't reach the invite-admin function. Check it is deployed under exactly that name, then try again.";
+  console.error('invite-admin', status, error);
   throw new Error(msg);
 }
 async function sendInvite(btn) {
