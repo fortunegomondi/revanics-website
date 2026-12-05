@@ -138,6 +138,8 @@ details.pop>summary::-webkit-details-marker{display:none}
 details.pop>summary::before{content:"▸";transition:transform .15s}
 details.pop[open]>summary::before{transform:rotate(90deg)}
 .card4{border:1px solid var(--line);border-radius:12px;padding:4px 14px 12px;margin-top:12px}
+.msg.out{background:rgba(34,211,238,.05);border-color:rgba(34,211,238,.25);margin-left:8%}
+.mby{font:500 11.5px/1.4 "JetBrains Mono",monospace;color:var(--mute);margin-bottom:6px;white-space:normal}
 .msg{white-space:pre-wrap;background:var(--field);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:12px;font-size:14px;line-height:1.6}
 .inq h3{margin-top:10px}
 .inq.new{border-color:rgba(34,211,238,.35)}
@@ -227,7 +229,7 @@ const state = {
   user: null,
   view: 'overview',
   waitlist: [], settings: null, clients: [], faqs: [], products: [], team: [],
-  inquiries: [], broadcasts: [], activity: [],
+  inquiries: [], broadcasts: [], activity: [], replies: {}, replyDrafts: {},
   errors: {},
   wlQuery: '', wlStatus: 'all', wlInterest: 'all', wlNote: null,
   inqFilter: 'open',
@@ -430,9 +432,14 @@ async function loadList(table, key) {
   state[key] = r.data || [];
 }
 async function loadInquiries() {
-  const r = await sb.from('inquiries').select('*').order('created_at', { ascending: false }).range(0, 4999);
+  const [r, rp] = await Promise.all([
+    sb.from('inquiries').select('*').order('created_at', { ascending: false }).range(0, 4999),
+    sb.from('inquiry_replies').select('*').order('created_at', { ascending: true }).range(0, 9999),
+  ]);
   state.errors.inbox = r.error || null;
   state.inquiries = r.data || [];
+  state.replies = {};
+  (rp.data || []).forEach((x) => (state.replies[x.inquiry_id] ||= []).push(x));
 }
 async function loadBroadcasts() {
   const r = await sb.from('broadcasts').select('*').order('created_at', { ascending: false }).limit(100);
@@ -1031,7 +1038,7 @@ function vInbox() {
   return `
     <p class="kicker">Inbox</p>
     <div class="head"><h1>Enquiries</h1><button class="btn ghost sm" type="button" data-act="inq-refresh">Refresh</button></div>
-    <p class="lead">Pilot requests, partnership enquiries and questions sent from the contact form on the website. Mark each one as replied or closed as you go.</p>
+    <p class="lead">Pilot requests, partnership enquiries and questions from the contact form on the website. Reply from here and it's emailed to them and saved below their message. Close an enquiry when it's done.</p>
     ${warn}
     <div class="tools">
       <select id="inq-f" aria-label="Show">
@@ -1050,14 +1057,19 @@ function vInbox() {
         </div>
         <h3>${esc(q.name)}${q.role || q.company ? ` <span class="muted" style="font-weight:400">· ${esc([q.role, q.company].filter(Boolean).join(', '))}</span>` : ''}</h3>
         <a href="mailto:${esc(q.email)}" class="lnk plain" style="text-decoration:none">${esc(q.email)}</a>
-        ${q.message ? `<div class="msg">${esc(q.message)}</div>` : ''}
+        ${q.message ? `<div class="msg"><div class="mby">${esc(q.name)} · ${esc(fmtDate(q.created_at))}</div>${esc(q.message)}</div>` : ''}
+        ${(state.replies[q.id] || []).map((r) => `<div class="msg out"><div class="mby">${esc(r.sent_by_name || r.sent_by || 'Admin')} replied · ${esc(fmtDate(r.created_at))}</div>${esc(r.body)}</div>`).join('')}
+        <label for="inq-r-${q.id}">Reply to ${esc((q.name || '').split(' ')[0] || 'them')}</label>
+        <textarea id="inq-r-${q.id}" data-draft="${q.id}" rows="4" placeholder="Write your reply. &quot;Hi ${esc((q.name || '').split(' ')[0])},&quot; and your name are added for you.">${esc(state.replyDrafts[q.id] || '')}</textarea>
+        <p class="hint">Emailed to ${esc(q.email)} with their message quoted below. When they answer, it goes to ${esc(state.settings?.contact_email || 'your contact email')}.</p>
+        <div class="acts" style="margin-top:10px"><button class="btn sm" type="button" data-act="inq-send" data-id="${q.id}">Send reply</button></div>
         <div class="g2" style="margin-top:4px">
           <div><label for="inq-st-${q.id}">Status</label><select id="inq-st-${q.id}" data-act="inq-status" data-id="${q.id}">${INQ_STATUSES.map(([k, l]) => `<option value="${k}"${q.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
           <div><label for="inq-n-${q.id}">Private note</label><textarea id="inq-n-${q.id}" rows="2" style="min-height:42px" placeholder="e.g. Call booked for Tuesday">${esc(q.notes || '')}</textarea></div>
         </div>
         <div class="acts">
-          <a class="btn sm" href="mailto:${esc(q.email)}?subject=${subject}&body=${bodyTxt}" data-act="inq-reply" data-id="${q.id}">Reply by email</a>
           <button class="btn ghost sm" type="button" data-act="inq-note" data-id="${q.id}">Save note</button>
+          <a class="lnk plain" href="mailto:${esc(q.email)}?subject=${subject}&body=${bodyTxt}" data-act="inq-reply" data-id="${q.id}">Open in my email app instead</a>
           <span class="sp"></span>
           <button class="lnk danger" type="button" data-act="inq-del" data-id="${q.id}">Delete</button>
         </div>
@@ -1137,6 +1149,7 @@ function describe(a) {
       if (keys.length === 1 && keys[0] === 'visible') return `${who} ${a.details.visible ? 'showed' : 'hid'} ${t}${label}`;
       if (a.target === 'site_settings') return `${who} changed site settings <span class="muted">(${esc(keys.map(nice).join(', '))})</span>`;
       return `${who} changed ${t}${label}${keys.length ? ` <span class="muted">(${esc(keys.map(nice).join(', '))})</span>` : ''}`;
+    case 'reply': return `${who} replied to the enquiry from${label}`;
     case 'invite': return `${who} invited${label} as an admin`;
     case 'resend': return `${who} resent the admin invite to${label}`;
     case 'remove': return `${who} removed admin${label}`;
@@ -1198,6 +1211,19 @@ pane.addEventListener('click', async (e) => {
   }
 
   if (act === 'inq-refresh') { busy(b, true, 'Refreshing…'); await loadInquiries(); render(); toast('Inbox refreshed'); }
+  if (act === 'inq-send') {
+    const q = state.inquiries.find((x) => x.id === id);
+    const text = $(`#inq-r-${id}`).value.trim();
+    if (!q) return;
+    if (!text) return toast('Write your reply first.', 'bad');
+    busy(b, true, 'Sending…');
+    try {
+      await mailerCall({ action: 'reply', inquiryId: id, body: text });
+      delete state.replyDrafts[id];
+      await loadInquiries(); render();
+      toast(`Reply sent to ${q.email}`);
+    } catch (err) { busy(b, false); toast(err.message, 'bad'); }
+  }
   if (act === 'inq-note') {
     const notes = $(`#inq-n-${id}`).value.trim() || null;
     busy(b, true);
@@ -1327,6 +1353,7 @@ pane.addEventListener('input', (e) => {
   if (e.target.id === 'wl-q') { state.wlQuery = e.target.value; renderWlRows(); }
   if (e.target.id === 'cl-name') updateClientPreview();
   if (e.target.id === 'em-subject') state.emSubject = e.target.value;
+  if (e.target.dataset.draft) state.replyDrafts[e.target.dataset.draft] = e.target.value;
   if (e.target.id === 'em-body') state.emBody = e.target.value;
 });
 
