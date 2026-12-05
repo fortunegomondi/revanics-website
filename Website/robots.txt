@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /unsubscribe.html
+Disallow: /api/
+
+Sitemap: https://revanics.vercel.app/sitemap.xml

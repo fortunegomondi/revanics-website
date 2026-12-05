@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Revanics — Enterprise Software for Complex Operations</title>
     <!-- Site styles (built from Tailwind CSS; see the note at the top of styles.css) -->
-    <link rel="stylesheet" href="styles.css?v=1">
+    <link rel="stylesheet" href="styles.css?v=2">
     <!-- Primary Meta Tags -->
 <meta name="description" content="Revanics builds enterprise platforms for legal practice management, data privacy, core banking integration and cloud cost optimisation, for regulated markets in Kenya and beyond." />
 
@@ -33,8 +33,9 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
     <!-- FontAwesome Vector Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- EmailJS SDK -->
-    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <!-- Vercel Web Analytics (cookie-free visitor counts; switch on under the project's Analytics tab in Vercel) -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
     <!-- Supabase JS Client library -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <style>
@@ -203,10 +204,16 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Conflict Checks &amp; Onboarding</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Firm-Level Data Separation</span>
                         </div>
-                        <button onclick="openProductModal('legalops')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400 hover:text-white transition-colors">
-                            <span>Inspect Platform Capabilities</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                            <button onclick="openProductModal('legalops')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400 hover:text-white transition-colors">
+                                <span>Inspect Platform Capabilities</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </button>
+                            <a href="/products/legalops" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                                <span>Product page</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -231,10 +238,16 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">AES-256</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Zero-Knowledge Proxy</span>
                         </div>
-                        <button onclick="openProductModal('kryptoshield')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-purple-400 hover:text-white transition-colors">
-                            <span>Inspect Platform Capabilities</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                            <button onclick="openProductModal('kryptoshield')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-purple-400 hover:text-white transition-colors">
+                                <span>Inspect Platform Capabilities</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </button>
+                            <a href="/products/kryptoshield" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                                <span>Product page</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -259,10 +272,16 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">gRPC Messaging</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Protocol Translation</span>
                         </div>
-                        <button onclick="openProductModal('nexuslink')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-blue-400 hover:text-white transition-colors">
-                            <span>Inspect Platform Capabilities</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                            <button onclick="openProductModal('nexuslink')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-blue-400 hover:text-white transition-colors">
+                                <span>Inspect Platform Capabilities</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </button>
+                            <a href="/products/nexuslink" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                                <span>Product page</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
 
@@ -287,10 +306,16 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Multi-Cloud Auto-Scaling</span>
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Cost Anomaly Alerts</span>
                         </div>
-                        <button onclick="openProductModal('finops')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-400 hover:text-white transition-colors">
-                            <span>Inspect Platform Capabilities</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
-                        </button>
+                        <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+                            <button onclick="openProductModal('finops')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-400 hover:text-white transition-colors">
+                                <span>Inspect Platform Capabilities</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
+                            </button>
+                            <a href="/products/finops" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                                <span>Product page</span>
+                                <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
+                            </a>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -329,6 +354,17 @@
                     <span class="hidden text-xl font-bold tracking-tight text-white">ALP East Africa</span>
                 </div>
             </div>
+        </div>
+    </section>
+
+    <!-- Testimonials (admin -> Testimonials; hidden when there are none) -->
+    <section id="testimonials" class="hidden py-24 px-6 border-t border-borderSubtle bg-darkBg relative z-10">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center max-w-3xl mx-auto mb-14">
+                <span class="text-cyan-400 text-xs font-mono font-semibold tracking-widest uppercase block mb-3">// IN THEIR WORDS</span>
+                <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white">What our clients say</h2>
+            </div>
+            <div id="testimonials-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
         </div>
     </section>
 
@@ -596,6 +632,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 <h2 class="text-3xl sm:text-4xl font-bold tracking-tight text-white mb-4">Inquiries &amp; Partnerships</h2>
                 <p class="text-gray-400 font-light leading-relaxed mb-8">Request a pilot, explore an integration partnership, or ask about technical documentation. Tell us a little about your organisation and we'll reply by email.</p>
                 <div class="space-y-4 text-sm">
+                    <div data-booking-item class="hidden items-center gap-3 text-gray-300"><i class="fa-regular fa-calendar text-cyan-400 w-5" aria-hidden="true"></i>Prefer to talk? <a data-booking href="#" target="_blank" rel="noopener" class="text-cyan-400 underline underline-offset-4 hover:text-white">Book a call with us</a></div>
                     <div class="flex items-center gap-3 text-gray-300"><i class="fa-solid fa-flask text-cyan-400 w-5"></i>Private pilots for law firms, banks and enterprises</div>
                     <div class="flex items-center gap-3 text-gray-300"><i class="fa-solid fa-handshake text-cyan-400 w-5"></i>Integration and reseller partnerships</div>
                     <div class="flex items-center gap-3 text-gray-300"><i class="fa-solid fa-envelope text-cyan-400 w-5"></i>
@@ -639,6 +676,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 </label>
                 <div class="flex flex-col sm:flex-row sm:items-center gap-4">
                     <button type="submit" id="enq-submit" class="px-7 py-3.5 bg-cyan-400 text-black font-semibold text-sm rounded-full hover:bg-cyan-300 transition-colors">Send enquiry</button>
+                    <a data-booking href="#" target="_blank" rel="noopener" class="hidden px-7 py-3.5 bg-cardBg border border-borderSubtle text-gray-200 font-semibold text-sm rounded-full hover:text-white hover:border-gray-600 transition-colors text-center"><i class="fa-regular fa-calendar mr-2" aria-hidden="true"></i><span data-booking-text>Book a call</span></a>
                     <p id="enq-status" role="status" aria-live="polite" class="text-xs font-mono"></p>
                 </div>
             </form>
@@ -686,23 +724,11 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
 
     <!-- Countdown & Interactive Script -->
     <script>
-        // --- 1. SUPABASE & EMAILJS CONFIGURATION ---
+        // --- 1. SUPABASE CONFIGURATION ---
         const SUPABASE_URL = 'https://gmpgnzhpgokosjiwjycd.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_bTpHWlWKVaVbRq7aMF0Skg_S2Na6n6-';
         
-        // EmailJS credentials
-        const EMAILJS_PUBLIC_KEY = 'PI52t9rEsRXMfTayl';
-        const EMAILJS_SERVICE_ID = 'service_nluw7vp';
-        const EMAILJS_TEMPLATE_ID = 'template_kjb04ys';
-
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
-        // Initialize EmailJS
-        (function() {
-            if (EMAILJS_PUBLIC_KEY) {
-                emailjs.init(EMAILJS_PUBLIC_KEY);
-            }
-        })();
 
         // --- 2. COUNTDOWN TIMER ---
         let launchDate = new Date('2027-06-20T00:00:00+03:00').getTime();
@@ -792,6 +818,16 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             }
         }
 
+        // arriving from a product page with ?pilot=<product>: choose it in the form
+        (function () {
+            const key = new URLSearchParams(location.search).get('pilot');
+            const sel = document.getElementById('enq-product');
+            if (!key || !sel || ![...sel.options].some((o) => o.value === key)) return;
+            sel.value = key;
+            const pilot = document.querySelector('#enquiry-form input[name="kind"][value="pilot"]');
+            if (pilot) pilot.checked = true;
+        })();
+
         // "Request pilot" in a product pop-up: jump to the form with that product chosen
         function requestPilot() {
             const key = window.__currentProduct || '';
@@ -846,22 +882,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                     throw dbError;
                 }
 
-                // Step B: Trigger automated confirmation email via EmailJS
-                if (EMAILJS_PUBLIC_KEY) {
-                    try {
-                        await emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, {
-                            user_name: userName,
-                            user_email: userEmail,
-                            to_name: userName,
-                            to_email: userEmail,
-                            reply_to: userEmail
-                        });
-                    } catch (mailErr) {
-                        console.warn('EmailJS send warning:', mailErr);
-                    }
-                }
-
-                // Step C: tell the admin team (email alert), then show feedback
+                // Step B: welcome email to the person + alert to the admin team (both sent by site-mailer)
                 notifyAdmins('waitlist', userEmail);
 
                 toast.innerHTML = `<i class="fa-solid fa-circle-check"></i><span>You've been added to the priority queue.</span>`;
@@ -1152,6 +1173,12 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 if (st.company_location) document.querySelectorAll('[data-company-location]').forEach((el) => (el.textContent = st.company_location));
                 const li = safeUrl(st.linkedin_url);
                 if (li && /^https:\/\//i.test(li)) document.querySelectorAll('[data-linkedin]').forEach((el) => { el.href = li; el.closest('[data-linkedin-item]')?.classList.remove('hidden'); });
+                const book = safeUrl(st.booking_url);
+                if (book && /^https:\/\//i.test(book)) {
+                    document.querySelectorAll('[data-booking]').forEach((el) => { el.href = book; el.classList.remove('hidden'); });
+                    document.querySelectorAll('[data-booking-item]').forEach((el) => { el.classList.remove('hidden'); el.classList.add('flex'); });
+                    if (st.booking_text) document.querySelectorAll('[data-booking-text]').forEach((el) => (el.textContent = st.booking_text));
+                }
                 if (st.contact_email) {
                     contactEmail = st.contact_email;
                     document.querySelectorAll('[data-contact-link]').forEach((el) => (el.href = 'mailto:' + contactEmail));
@@ -1267,6 +1294,25 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                     </div>`).join('');
             }
 
+            function applyTestimonials(rows, clients) {
+                const sec = document.getElementById('testimonials'), grid = document.getElementById('testimonials-grid');
+                if (!sec || !grid || !rows || !rows.length) return;
+                const byId = Object.fromEntries((clients || []).map((c) => [c.id, c]));
+                grid.innerHTML = rows.map((t) => {
+                    const c = byId[t.client_id];
+                    const logo = c && safeUrl(c.logo_url);
+                    const style = c ? (c.logo_style === 'screen' ? 'mix-blend-mode:screen;' : c.logo_style === 'invert' ? 'filter:invert(1);' : '') : '';
+                    const who = [t.role, t.company].filter(Boolean).join(', ');
+                    return `<figure class="bg-cardBg border border-borderSubtle rounded-2xl p-8 flex flex-col justify-between gap-8">
+                        <blockquote class="text-gray-200 text-lg font-light leading-relaxed"><i class="fa-solid fa-quote-left text-cyan-400/60 mr-2" aria-hidden="true"></i>${esc(t.quote)}</blockquote>
+                        <figcaption class="flex items-center justify-between gap-4">
+                            <div><div class="text-white font-semibold">${esc(t.name)}</div>${who ? `<div class="text-sm text-gray-400">${esc(who)}</div>` : ''}</div>
+                            ${logo ? `<img src="${esc(logo)}" alt="${esc(c.name)}" loading="lazy" style="${style}" class="h-8 w-auto max-w-[140px] object-contain opacity-80">` : ''}
+                        </figcaption></figure>`;
+                }).join('');
+                sec.classList.remove('hidden');
+            }
+
             function applyNews(rows) {
                 const sec = document.getElementById('news'), grid = document.getElementById('news-grid');
                 if (!sec || !grid || !rows || !rows.length) return;
@@ -1287,12 +1333,13 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
             async function loadSiteContent() {
                 if (typeof _supabase === 'undefined') return;
                 document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
-                const [st, pr, cl, fq, nw] = await Promise.all([
+                const [st, pr, cl, fq, nw, tm] = await Promise.all([
                     _supabase.from('site_settings').select('*').eq('id', 1).maybeSingle(),
                     _supabase.from('products').select('*').eq('visible', true).order('sort_order'),
                     _supabase.from('clients').select('*').eq('visible', true).order('sort_order'),
                     _supabase.from('faqs').select('*').eq('visible', true).order('sort_order'),
                     _supabase.from('news_posts').select('slug,title,summary,cover_url,published_at').eq('published', true).order('published_at', { ascending: false }).limit(3),
+                    _supabase.from('testimonials').select('*').eq('visible', true).order('sort_order'),
                 ]);
                 // each part only changes the page if it loaded without an error
                 if (!st.error) applySettings(st.data);
@@ -1300,6 +1347,7 @@ Console.<span class="text-yellow-400">WriteLine</span>($<span class="text-emeral
                 if (!cl.error) applyClients(cl.data);
                 if (!fq.error) applyFaqs(fq.data);
                 if (!nw.error) applyNews(nw.data);
+                if (!tm.error) applyTestimonials(tm.data, cl.data);
             }
 
             loadSiteContent().catch((e) => console.warn('Site content not loaded; showing built-in text.', e));

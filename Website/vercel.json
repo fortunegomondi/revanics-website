@@ -1,0 +1,7 @@
+{
+  "rewrites": [
+    { "source": "/sitemap.xml", "destination": "/api/sitemap" },
+    { "source": "/news/:slug", "destination": "/api/post?slug=:slug" },
+    { "source": "/products/:key", "destination": "/product.html" }
+  ]
+}

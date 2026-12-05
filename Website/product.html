@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <base href="/">
+    <title>Products — Revanics</title>
+    <meta name="description" content="Enterprise software from Revanics for regulated markets.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="Products — Revanics">
+    <meta property="og:description" content="Enterprise software from Revanics for regulated markets.">
+    <meta property="og:image" content="https://revanics.vercel.app/og-image.png">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico?v=3">
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=3">
+    <link rel="stylesheet" href="styles.css?v=2">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Vercel Web Analytics (cookie-free visitor counts) -->
+    <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+    <script defer src="/_vercel/insights/script.js"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #050508; color: #f3f4f6; overflow-x: hidden; }
+        .glow-border:hover { box-shadow: 0 0 25px rgba(0, 242, 254, 0.15); border-color: rgba(0, 242, 254, 0.4); }
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #050508; }
+        ::-webkit-scrollbar-thumb { background: #1e202d; border-radius: 3px; }
+    </style>
+</head>
+<body class="bg-darkBg text-gray-100 antialiased selection:bg-cyan-500 selection:text-black">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:px-4 focus:py-2 focus:rounded-full focus:bg-cyan-400 focus:text-black focus:text-sm focus:font-semibold">Skip to content</a>
+
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[500px] bg-gradient-to-b from-cyan-500/10 via-purple-500/5 to-transparent blur-3xl pointer-events-none z-0"></div>
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-darkBg/80 backdrop-blur-xl border-b border-borderSubtle" aria-label="Main">
+        <div class="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+            <a href="./" class="flex items-center gap-2 group" aria-label="Revanics home">
+                <div class="inline-flex items-center justify-center">
+                    <img src="logo.png" alt="Revanics" class="h-8 w-auto object-contain filter invert mix-blend-screen">
+                </div>
+            </a>
+
+            <div class="hidden lg:flex items-center space-x-7 text-sm font-medium text-gray-400">
+                <a href="./#solutions" class="hover:text-cyan-400 transition-colors">Solutions</a>
+                <a href="./#clients" class="hover:text-cyan-400 transition-colors">Clients</a>
+                <a href="./#stack" class="hover:text-cyan-400 transition-colors">Architecture</a>
+                <a href="./#roadmap" class="hover:text-cyan-400 transition-colors">Roadmap</a>
+                <a href="news.html" class="hover:text-cyan-400 transition-colors">News</a>
+                <a href="./#faq" class="hover:text-cyan-400 transition-colors">FAQ</a>
+                <a href="./#waitlist" class="hover:text-cyan-400 transition-colors">Early Access</a>
+                <a href="./#press" class="hover:text-cyan-400 transition-colors">Contact</a>
+            </div>
+
+            <div class="flex items-center gap-4">
+                <div class="px-3.5 py-1.5 rounded-full border border-cyan-500/30 bg-cyan-500/10 text-cyan-400 text-xs font-mono font-semibold">
+                    <i class="fa-solid fa-circle text-[8px] animate-pulse mr-1.5" aria-hidden="true"></i><span data-launch="upper">JUNE 20, 2027</span>
+                </div>
+                <button id="menu-btn" type="button" class="lg:hidden text-gray-300 p-2 rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-cyan-400" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <i class="fa-solid fa-bars text-xl" aria-hidden="true"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden lg:hidden bg-cardBg border-b border-borderSubtle px-6 py-6 space-y-4">
+            <a href="./#solutions" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Solutions</a>
+            <a href="./#clients" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Clients</a>
+            <a href="./#stack" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Architecture</a>
+            <a href="./#roadmap" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Roadmap</a>
+            <a href="news.html" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">News</a>
+            <a href="./#faq" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">FAQ</a>
+            <a href="./#waitlist" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Early Access</a>
+            <a href="./#press" class="block text-gray-300 hover:text-cyan-400 font-medium mobile-link">Contact</a>
+        </div>
+    </nav>
+
+    <main id="main" tabindex="-1" class="outline-none relative z-10 pt-36 pb-28 px-6">
+        <div id="prod-loading" class="max-w-5xl mx-auto text-gray-500 font-mono text-sm">Loading…</div>
+        <div id="prod-missing" class="hidden max-w-3xl mx-auto">
+            <h1 class="text-4xl font-bold text-white mb-4">Product not found</h1>
+            <p class="text-gray-400 mb-8">It may have been renamed. See all our products on the home page.</p>
+            <a href="./#solutions" class="px-6 py-3 bg-cyan-400 text-black font-semibold rounded-full text-sm">See all products</a>
+        </div>
+        <article id="prod" class="hidden">
+            <header class="max-w-5xl mx-auto">
+                <a href="./#solutions" class="inline-flex items-center gap-2 text-sm font-mono text-gray-400 hover:text-white transition-colors mb-10"><i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i> All products</a>
+                <div class="flex items-center gap-4 mb-6">
+                    <div id="p-icon" class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border"></div>
+                    <p id="p-tagline" class="text-xs font-mono uppercase tracking-widest"></p>
+                </div>
+                <h1 id="p-title" class="text-4xl sm:text-6xl font-black tracking-tight text-white mb-6 leading-tight"></h1>
+                <p id="p-desc" class="text-lg sm:text-xl text-gray-400 font-light leading-relaxed max-w-3xl mb-8"></p>
+                <div id="p-tags" class="flex flex-wrap gap-2 text-xs font-mono text-gray-400 mb-10"></div>
+                <div class="flex flex-col sm:flex-row gap-3">
+                    <a id="p-pilot" href="./#press" class="px-7 py-3.5 bg-cyan-400 text-black font-semibold rounded-full hover:bg-cyan-300 transition-colors text-sm text-center">Request a pilot</a>
+                    <a data-booking href="#" target="_blank" rel="noopener" class="hidden px-7 py-3.5 bg-cardBg border border-borderSubtle text-gray-200 font-semibold rounded-full hover:text-white hover:border-gray-600 transition-colors text-sm text-center"><i class="fa-regular fa-calendar mr-2" aria-hidden="true"></i><span data-booking-text>Book a call</span></a>
+                    <a href="./#waitlist" class="px-7 py-3.5 text-gray-300 font-semibold rounded-full hover:text-white transition-colors text-sm text-center">Join the waitlist &rarr;</a>
+                </div>
+            </header>
+
+            <section id="p-gallery-wrap" class="hidden max-w-6xl mx-auto mt-20" aria-label="Screenshots">
+                <div id="p-gallery" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </section>
+
+            <section class="max-w-5xl mx-auto mt-20 grid grid-cols-1 lg:grid-cols-3 gap-12">
+                <div class="lg:col-span-2">
+                    <span class="text-xs font-mono font-semibold tracking-widest uppercase block mb-4 text-gray-500">// OVERVIEW</span>
+                    <p id="p-overview" class="text-gray-200 text-lg font-light leading-relaxed"></p>
+                    <div id="p-body" class="text-gray-300 font-light leading-relaxed mt-4"></div>
+                </div>
+                <aside class="bg-cardBg border border-borderSubtle rounded-2xl p-6 h-fit">
+                    <h2 class="text-xs font-mono uppercase tracking-widest text-gray-500 mb-3">Built with</h2>
+                    <p id="p-stack" class="text-sm text-gray-300 font-mono leading-relaxed"></p>
+                    <h2 class="text-xs font-mono uppercase tracking-widest text-gray-500 mt-8 mb-3">Status</h2>
+                    <p class="text-sm text-gray-300">In development. Commercial launch <span data-launch="date">June 20, 2027</span>.</p>
+                </aside>
+            </section>
+
+            <section id="p-cards-wrap" class="max-w-5xl mx-auto mt-20">
+                <span class="text-xs font-mono font-semibold tracking-widest uppercase block mb-6 text-gray-500">// CAPABILITIES</span>
+                <div id="p-cards" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+            </section>
+
+            <section class="max-w-5xl mx-auto mt-20 bg-cardBg border border-borderSubtle rounded-2xl p-8 sm:p-10 flex flex-col md:flex-row md:items-center md:justify-between gap-6">
+                <div>
+                    <h2 class="text-2xl font-bold text-white mb-2">Interested in <span data-p-name></span>?</h2>
+                    <p class="text-gray-400 font-light">Tell us about your organisation and we'll set up a pilot.</p>
+                </div>
+                <a id="p-pilot2" href="./#press" class="px-7 py-3.5 bg-cyan-400 text-black font-semibold rounded-full hover:bg-cyan-300 transition-colors text-sm text-center shrink-0">Request a pilot</a>
+            </section>
+
+            <nav class="max-w-5xl mx-auto mt-20" aria-label="Other products">
+                <span class="text-xs font-mono font-semibold tracking-widest uppercase block mb-6 text-gray-500">// OTHER PRODUCTS</span>
+                <div id="p-others" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+            </nav>
+        </article>
+    </main>
+
+    <!-- Footer (company details come from admin -> Site settings) -->
+    <footer class="pt-16 pb-10 px-6 border-t border-borderSubtle bg-darkBg text-sm text-gray-400 relative z-10">
+        <div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-10">
+            <div class="col-span-2 md:col-span-1">
+                <img src="logo.png" alt="Revanics" class="h-7 w-auto object-contain filter invert mix-blend-screen mb-4">
+                <p class="text-gray-500 leading-relaxed">Enterprise software for regulated markets, built in Kenya.</p>
+                <p class="mt-3 text-gray-500 text-xs font-mono"><i class="fa-solid fa-location-dot mr-1.5" aria-hidden="true"></i><span data-company-location>Nairobi, Kenya</span></p>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Platform</h2>
+                <ul class="space-y-2.5">
+                    <li><a href="./#solutions" class="hover:text-cyan-400 transition-colors">Products</a></li>
+                    <li><a href="./#roadmap" class="hover:text-cyan-400 transition-colors">Roadmap</a></li>
+                    <li><a href="./#waitlist" class="hover:text-cyan-400 transition-colors">Early access</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Company</h2>
+                <ul class="space-y-2.5">
+                    <li><a href="news.html" class="hover:text-cyan-400 transition-colors">News</a></li>
+                    <li><a href="./#faq" class="hover:text-cyan-400 transition-colors">FAQ</a></li>
+                    <li><a href="./#press" class="hover:text-cyan-400 transition-colors">Contact</a></li>
+                </ul>
+            </div>
+            <div>
+                <h2 class="text-white font-semibold mb-4 text-xs font-mono uppercase tracking-widest">Get in touch</h2>
+                <ul class="space-y-2.5">
+                    <li><a data-contact-link href="mailto:masterinvention2020@gmail.com" class="hover:text-cyan-400 transition-colors break-all"><span data-contact-text>masterinvention2020@gmail.com</span></a></li>
+                    <li data-linkedin-item class="hidden"><a data-linkedin href="#" target="_blank" rel="noopener" class="hover:text-cyan-400 transition-colors"><i class="fa-brands fa-linkedin mr-1.5" aria-hidden="true"></i>LinkedIn</a></li>
+                    <li><a href="privacy.html" class="hover:text-cyan-400 transition-colors">Privacy policy</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="max-w-7xl mx-auto mt-12 pt-6 border-t border-borderSubtle flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-gray-500">
+            <p>&copy; <span data-year>2026</span> <span data-company-name>Revanics Tech Inc.</span> All rights reserved.</p>
+            <p>Official deployment <span data-launch="date">June 20, 2027</span></p>
+        </div>
+    </footer>
+
+    <script>        // --- MOBILE MENU ---
+        (function () {
+            const btn = document.getElementById('menu-btn');
+            const menu = document.getElementById('mobile-menu');
+            if (!btn || !menu) return;
+            const set = (open) => {
+                menu.classList.toggle('hidden', !open);
+                btn.setAttribute('aria-expanded', String(open));
+                btn.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+            };
+            btn.addEventListener('click', () => set(menu.classList.contains('hidden')));
+            menu.querySelectorAll('.mobile-link').forEach((a) => a.addEventListener('click', () => set(false)));
+            document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !menu.classList.contains('hidden')) { set(false); btn.focus(); } });
+        })();
+
+        const _supabase = supabase.createClient('https://gmpgnzhpgokosjiwjycd.supabase.co', 'sb_publishable_bTpHWlWKVaVbRq7aMF0Skg_S2Na6n6-');
+        const TZ = 'Africa/Nairobi';
+        const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const safeUrl = (u) => { const s = String(u || '').trim(); return /^(https?:)?\/\//i.test(s) || /^[\w\-./]+$/.test(s) ? s : ''; };
+        const SITE = { contact_email: 'masterinvention2020@gmail.com', company_name: 'Revanics Tech Inc.', company_location: 'Nairobi, Kenya' };
+        const shellReady = (async () => {
+            document.querySelectorAll('[data-year]').forEach((el) => (el.textContent = new Date().getFullYear()));
+            try {
+                const { data: st } = await _supabase.from('site_settings').select('*').eq('id', 1).maybeSingle();
+                if (!st) return SITE;
+                Object.assign(SITE, Object.fromEntries(Object.entries(st).filter(([, v]) => v != null && v !== '')));
+                if (st.launch_at) {
+                    const d = new Date(st.launch_at);
+                    const txt = d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric', timeZone: TZ });
+                    document.querySelectorAll('[data-launch="date"]').forEach((el) => (el.textContent = txt));
+                    document.querySelectorAll('[data-launch="upper"]').forEach((el) => (el.textContent = txt.toUpperCase()));
+                }
+                document.querySelectorAll('[data-company-name]').forEach((el) => (el.textContent = SITE.company_name));
+                document.querySelectorAll('[data-company-location]').forEach((el) => (el.textContent = SITE.company_location));
+                document.querySelectorAll('[data-contact-link]').forEach((el) => (el.href = 'mailto:' + SITE.contact_email));
+                document.querySelectorAll('[data-contact-text]').forEach((el) => (el.textContent = SITE.contact_email));
+                const book = safeUrl(st.booking_url);
+                if (book && /^https:\/\//i.test(book)) document.querySelectorAll('[data-booking]').forEach((el) => {
+                    el.href = book; el.classList.remove('hidden');
+                    if (st.booking_text) el.querySelectorAll('[data-booking-text]').forEach((t) => (t.textContent = st.booking_text));
+                });
+                const li = safeUrl(st.linkedin_url);
+                if (li && /^https:\/\//i.test(li)) document.querySelectorAll('[data-linkedin]').forEach((el) => { el.href = li; el.closest('[data-linkedin-item]')?.classList.remove('hidden'); });
+            } catch (e) { console.warn('Settings not loaded', e); }
+            return SITE;
+        })();
+
+        function renderBody(text) {
+            const link = (href, label) => `<a href="${href}" target="_blank" rel="noopener" class="text-cyan-400 underline underline-offset-2 hover:text-white">${label}</a>`;
+            const inline = (t) => {
+                const saved = [];
+                t = esc(t).replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => { saved.push(link(u, a)); return '\u0000' + (saved.length - 1) + '\u0000'; });
+                t = t.replace(/https?:\/\/[^\s<]+/g, (u) => link(u, u));
+                t = t.replace(/\*\*([^*]+)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+                return t.replace(/\u0000(\d+)\u0000/g, (m, i) => saved[+i]);
+            };
+            return String(text || '').replace(/\r/g, '').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean).map((b) => {
+                if (b.startsWith('### ')) return `<h3 class="text-lg font-bold text-white mt-8 mb-3">${inline(b.slice(4))}</h3>`;
+                if (b.startsWith('## ')) return `<h2 class="text-2xl font-bold text-white mt-10 mb-4">${inline(b.slice(3))}</h2>`;
+                const lines = b.split('\n');
+                if (lines.every((l) => /^[-*] /.test(l))) return `<ul class="list-disc pl-6 space-y-2 my-5 marker:text-cyan-400">${lines.map((l) => `<li>${inline(l.slice(2))}</li>`).join('')}</ul>`;
+                return `<p class="my-5">${lines.map(inline).join('<br>')}</p>`;
+            }).join('');
+        }
+
+        // the skip link must stay on this page even with <base href="/">
+        document.querySelector('a[href="#main"]').setAttribute('href', location.pathname + location.search + '#main');
+        const THEMES = {
+            legalops: { icon: 'fa-scale-balanced', text: 'text-cyan-400', box: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400' },
+            kryptoshield: { icon: 'fa-user-shield', text: 'text-purple-400', box: 'bg-purple-500/10 border-purple-500/20 text-purple-400' },
+            nexuslink: { icon: 'fa-diagram-project', text: 'text-blue-400', box: 'bg-blue-500/10 border-blue-500/20 text-blue-400' },
+            finops: { icon: 'fa-server', text: 'text-emerald-400', box: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400' },
+        };
+        const key = (location.pathname.match(/\/products\/([a-z0-9-]+)/) || [])[1] || new URLSearchParams(location.search).get('p') || '';
+
+        (async () => {
+            const { data: all, error } = await _supabase.from('products').select('*').eq('visible', true).order('sort_order');
+            document.getElementById('prod-loading').classList.add('hidden');
+            const p = (all || []).find((x) => x.key === key);
+            if (error || !p) { document.getElementById('prod-missing').classList.remove('hidden'); return; }
+            const d = p.details || {};
+            const th = THEMES[p.key] || THEMES.legalops;
+            document.title = `${p.title} — Revanics`;
+            const meta = document.querySelector('meta[name="description"]');
+            if (meta) meta.content = p.description || p.tagline || meta.content;
+            document.getElementById('p-icon').className = `w-14 h-14 rounded-2xl flex items-center justify-center text-2xl border ${th.box}`;
+            document.getElementById('p-icon').innerHTML = `<i class="fa-solid ${th.icon}" aria-hidden="true"></i>`;
+            const tag = document.getElementById('p-tagline'); tag.textContent = p.tagline || ''; tag.classList.add(th.text);
+            document.getElementById('p-title').textContent = p.title;
+            document.querySelectorAll('[data-p-name]').forEach((el) => (el.textContent = p.title));
+            document.getElementById('p-desc').textContent = p.description || '';
+            document.getElementById('p-tags').innerHTML = (p.tags || []).map((t) => `<span class="bg-cardBg px-3 py-1 rounded border border-borderSubtle">${esc(t)}</span>`).join('');
+            ['p-pilot', 'p-pilot2'].forEach((id) => (document.getElementById(id).href = `./?pilot=${encodeURIComponent(p.key)}#press`));
+            if (d.cta_text) ['p-pilot', 'p-pilot2'].forEach((id) => (document.getElementById(id).textContent = d.cta_text));
+            document.getElementById('p-overview').textContent = d.overview || '';
+            document.getElementById('p-body').innerHTML = renderBody(p.page_body);
+            document.getElementById('p-stack').textContent = d.stack || '';
+            const cards = Array.isArray(d.cards) ? d.cards.filter((c) => c && (c.heading || c.body)) : [];
+            if (cards.length) document.getElementById('p-cards').innerHTML = cards.map((c) => `
+                <div class="bg-cardBg border border-borderSubtle rounded-2xl p-6">
+                    ${c.code ? `<div class="${th.text} text-xs font-mono font-semibold mb-2">${esc(c.code)}</div>` : ''}
+                    <h3 class="text-white font-semibold text-lg mb-2">${esc(c.heading)}</h3>
+                    <p class="text-gray-400 text-sm leading-relaxed font-light">${esc(c.body)}</p>
+                </div>`).join('');
+            else document.getElementById('p-cards-wrap').classList.add('hidden');
+            const imgs = Array.isArray(p.images) ? p.images.filter((i) => i && /^https:\/\//.test(i.url || '')) : [];
+            if (imgs.length) {
+                document.getElementById('p-gallery').innerHTML = imgs.map((i, n) => `
+                    <figure class="${imgs.length % 2 && n === 0 ? 'md:col-span-2 ' : ''}bg-cardBg border border-borderSubtle rounded-2xl overflow-hidden">
+                        <a href="${esc(i.url)}" target="_blank" rel="noopener"><img src="${esc(i.url)}" alt="${esc(i.caption || p.title + ' screenshot')}" loading="lazy" class="w-full h-auto block"></a>
+                        ${i.caption ? `<figcaption class="px-5 py-3 text-sm text-gray-400 border-t border-borderSubtle">${esc(i.caption)}</figcaption>` : ''}
+                    </figure>`).join('');
+                document.getElementById('p-gallery-wrap').classList.remove('hidden');
+            }
+            document.getElementById('p-others').innerHTML = all.filter((x) => x.key !== p.key).map((x) => {
+                const t = THEMES[x.key] || THEMES.legalops;
+                return `<a href="products/${encodeURIComponent(x.key)}" class="group bg-cardBg border border-borderSubtle rounded-2xl p-5 glow-border transition-all duration-300 flex items-center gap-4">
+                    <span class="w-10 h-10 rounded-xl flex items-center justify-center border shrink-0 ${t.box}"><i class="fa-solid ${t.icon}" aria-hidden="true"></i></span>
+                    <span class="text-white font-semibold group-hover:text-cyan-400 transition-colors">${esc(x.title)}</span></a>`;
+            }).join('');
+            document.getElementById('prod').classList.remove('hidden');
+        })().catch((e) => console.error(e));
+    </script>
+</body>
+</html>
