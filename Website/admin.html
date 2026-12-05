@@ -186,6 +186,9 @@ const SUPABASE_URL = 'https://gmpgnzhpgokosjiwjycd.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_bTpHWlWKVaVbRq7aMF0Skg_S2Na6n6-';
 const TZ = 'Africa/Nairobi';
 const LOGO_BUCKET = 'client-logos';
+// Address name of the Supabase Edge Function that sends admin invites
+// (shown at the end of its URL: .../functions/v1/<name>)
+const INVITE_FUNCTION = 'quick-action';
 
 // read the reset-link marker before Supabase tidies up the address bar
 const IS_RECOVERY = /type=recovery/.test(location.hash + location.search);
@@ -863,7 +866,7 @@ function vTeam() {
     </form>`;
 }
 async function teamCall(body) {
-  const { data, error } = await sb.functions.invoke('invite-admin', {
+  const { data, error } = await sb.functions.invoke(INVITE_FUNCTION, {
     body: { ...body, redirectTo: location.origin + location.pathname },
   });
   if (!error) return data;
