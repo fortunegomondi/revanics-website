@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Revanics — Enterprise Software for Complex Operations</title>
     <!-- Site styles (built from Tailwind CSS; see the note at the top of styles.css) -->
-    <link rel="stylesheet" href="styles.css?v=2">
+    <link rel="stylesheet" href="styles.css?v=3">
     <!-- Primary Meta Tags -->
 <meta name="description" content="Revanics builds enterprise platforms for legal practice management, data privacy, core banking integration and cloud cost optimisation, for regulated markets in Kenya and beyond." />
 
@@ -180,7 +180,7 @@
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
                 <!-- Product 1: LegalOps -->
-                <div data-product="legalops" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="legalops" class="relative bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-400 flex items-center justify-center text-xl">
@@ -205,11 +205,11 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Firm-Level Data Separation</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <button onclick="openProductModal('legalops')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400 hover:text-white transition-colors">
+                            <button onclick="openProductModal('legalops')" class="relative z-10 inline-flex items-center gap-2 text-xs font-mono font-semibold text-cyan-400 hover:text-white transition-colors">
                                 <span>Inspect Platform Capabilities</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
                             </button>
-                            <a href="/products/legalops" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                            <a href="/products/legalops" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 group-hover:text-white transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-cyan-400">
                                 <span>Product page</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                             </a>
@@ -218,7 +218,7 @@
                 </div>
 
                 <!-- Product 2: KryptoShield -->
-                <div data-product="kryptoshield" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="kryptoshield" class="relative bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-400 flex items-center justify-center text-xl">
@@ -239,11 +239,11 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Zero-Knowledge Proxy</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <button onclick="openProductModal('kryptoshield')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-purple-400 hover:text-white transition-colors">
+                            <button onclick="openProductModal('kryptoshield')" class="relative z-10 inline-flex items-center gap-2 text-xs font-mono font-semibold text-purple-400 hover:text-white transition-colors">
                                 <span>Inspect Platform Capabilities</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
                             </button>
-                            <a href="/products/kryptoshield" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                            <a href="/products/kryptoshield" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 group-hover:text-white transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-cyan-400">
                                 <span>Product page</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                             </a>
@@ -252,7 +252,7 @@
                 </div>
 
                 <!-- Product 3: NexusLink -->
-                <div data-product="nexuslink" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="nexuslink" class="relative bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center text-xl">
@@ -273,11 +273,11 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Protocol Translation</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <button onclick="openProductModal('nexuslink')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-blue-400 hover:text-white transition-colors">
+                            <button onclick="openProductModal('nexuslink')" class="relative z-10 inline-flex items-center gap-2 text-xs font-mono font-semibold text-blue-400 hover:text-white transition-colors">
                                 <span>Inspect Platform Capabilities</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
                             </button>
-                            <a href="/products/nexuslink" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                            <a href="/products/nexuslink" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 group-hover:text-white transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-cyan-400">
                                 <span>Product page</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                             </a>
@@ -286,7 +286,7 @@
                 </div>
 
                 <!-- Product 4: FinOps Engine -->
-                <div data-product="finops" class="bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
+                <div data-product="finops" class="relative bg-cardBg border border-borderSubtle p-8 rounded-2xl transition-all duration-300 glow-border group flex flex-col justify-between">
                     <div>
                         <div class="flex items-center justify-between mb-6">
                             <div class="w-12 h-12 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center text-xl">
@@ -307,11 +307,11 @@
                             <span class="bg-darkBg px-3 py-1 rounded border border-borderSubtle">Cost Anomaly Alerts</span>
                         </div>
                         <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
-                            <button onclick="openProductModal('finops')" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-400 hover:text-white transition-colors">
+                            <button onclick="openProductModal('finops')" class="relative z-10 inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-400 hover:text-white transition-colors">
                                 <span>Inspect Platform Capabilities</span>
                                 <i class="fa-solid fa-arrow-up-right-from-square text-[10px]" aria-hidden="true"></i>
                             </button>
-                            <a href="/products/finops" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 hover:text-white transition-colors">
+                            <a href="/products/finops" class="inline-flex items-center gap-2 text-xs font-mono font-semibold text-gray-400 group-hover:text-white transition-colors after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-cyan-400">
                                 <span>Product page</span>
                                 <i class="fa-solid fa-arrow-right text-[10px]" aria-hidden="true"></i>
                             </a>
