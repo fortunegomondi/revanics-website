@@ -163,6 +163,15 @@ details.pop[open]>summary::before{transform:rotate(90deg)}
 .imgrow{display:grid;grid-template-columns:120px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
 .imgrow img{width:120px;aspect-ratio:16/10;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
 .quote{font-size:14px;line-height:1.55;color:var(--ink);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.tabs{display:flex;gap:6px;margin:4px 0 18px;border-bottom:1px solid var(--line)}
+.tabs button{padding:10px 14px;font-size:14px;color:var(--mute);border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.duepill{color:var(--warn);font-weight:600}
+.hist{list-style:none;padding:0;margin:10px 0 0}
+.hist li{border-top:1px solid var(--line);padding:12px 0}
+.hist .h{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:13px;color:var(--mute)}
+.hist .b{white-space:pre-wrap;font-size:13.5px;margin-top:6px;color:#d1d5db;max-height:9.5em;overflow:hidden}
+.sentq{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:rgba(34,211,238,.06);border:1px solid rgba(34,211,238,.3);border-radius:12px;padding:10px 14px;margin-top:12px;font-size:14px}
 .ownernote{font-size:13px;color:var(--mute);border:1px dashed var(--line2);border-radius:12px;padding:12px 16px;margin-top:14px}
 @media(max-width:820px){.act-list li{grid-template-columns:minmax(0,1fr);gap:2px}}
 @media(max-width:820px){
@@ -249,6 +258,9 @@ const state = {
   inquiries: [], broadcasts: [], activity: [], replies: {}, replyDrafts: {},
   news: [], editNews: null, newsFile: null, newsSlugTouched: false, newsPreview: false,
   testimonials: [], editTesti: null, prodImages: {}, myStatus: null, mfaSetup: null,
+  outreach: [], orTemplates: [], orLog: {}, orTab: 'contacts', orQuery: '', orStatus: 'active', orProduct: 'all', orSource: 'all',
+  orDue: false, orOpen: null, orCompose: null, orAsk: false, orEditTpl: null, orImport: null,
+  orGmail: (() => { try { return localStorage.getItem('rv_outreach_gmail') || ''; } catch { return ''; } })(),
   errors: {},
   wlQuery: '', wlStatus: 'all', wlInterest: 'all', wlNote: null,
   inqFilter: 'open',
@@ -260,6 +272,7 @@ const state = {
 const VIEWS = [
   ['overview', 'Overview'],
   ['inbox', 'Inbox'],
+  ['outreach', 'Outreach'],
   ['waitlist', 'Waitlist'],
   ['emails', 'Email updates'],
   ['clients', 'Clients'],
@@ -561,7 +574,7 @@ async function openApp() {
   state.view = viewFromHash();
   renderRail();
   $('#pane').innerHTML = `<p class="muted"><span class="spin"></span>&nbsp; Loading…</p>`;
-  await Promise.all([loadWaitlist(), loadSettings(), loadClients(), loadFaqs(), loadProducts(), loadInquiries(), loadBroadcasts(), loadNews(), loadTestimonials()]);
+  await Promise.all([loadWaitlist(), loadSettings(), loadClients(), loadFaqs(), loadProducts(), loadInquiries(), loadBroadcasts(), loadNews(), loadTestimonials(), loadOutreach()]);
   render();
 }
 
@@ -574,7 +587,7 @@ function go(view) {
   state.view = view;
   history.replaceState(null, '', '#/' + view);
   render();
-  const fresh = { activity: loadActivity, inbox: loadInquiries, emails: loadBroadcasts }[view];
+  const fresh = { activity: loadActivity, inbox: loadInquiries, emails: loadBroadcasts, outreach: loadOutreach }[view];
   if (fresh) fresh().then(() => { if (state.view === view) render(); });
   $('#pane').focus({ preventScroll: true });
   window.scrollTo(0, 0);
@@ -582,10 +595,11 @@ function go(view) {
 function renderRail() {
   $('#rail').innerHTML = VIEWS.map(([k, label]) => {
     const n = k === 'waitlist' ? state.waitlist.length : k === 'clients' ? state.clients.length : k === 'faq' ? state.faqs.length : k === 'team' ? state.team.length : k === 'news' ? state.news.length
-      : k === 'inbox' ? state.inquiries.filter((x) => x.status === 'new').length : null;
-    const hot = k === 'inbox' && n > 0;
-    const show = n != null && state.user && !state.errors[k === 'faq' ? 'faqs' : k] && (k !== 'inbox' || n > 0);
-    return `<button type="button" data-go="${k}"${state.view === k ? ' aria-current="page"' : ''}><span>${label}</span>${show ? `<span class="count${hot ? ' hot' : ''}"${hot ? ` aria-label="${n} new"` : ''}>${n}</span>` : ''}</button>`;
+      : k === 'inbox' ? state.inquiries.filter((x) => x.status === 'new').length
+      : k === 'outreach' ? orDue().length : null;
+    const hot = (k === 'inbox' || k === 'outreach') && n > 0;
+    const show = n != null && state.user && !state.errors[k === 'faq' ? 'faqs' : k] && ((k !== 'inbox' && k !== 'outreach') || n > 0);
+    return `<button type="button" data-go="${k}"${state.view === k ? ' aria-current="page"' : ''}><span>${label}</span>${show ? `<span class="count${hot ? ' hot' : ''}"${hot ? ` aria-label="${n} ${k === 'outreach' ? 'follow-ups due' : 'new'}"` : ''}>${n}</span>` : ''}</button>`;
   }).join('');
 }
 $('#rail').addEventListener('click', (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); });
@@ -599,7 +613,7 @@ function setupWarning(key, what) {
 
 function render() {
   renderRail();
-  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam, inbox: vInbox, emails: vEmails, activity: vActivity, news: vNews, testimonials: vTestimonials }[state.view];
+  const v = { overview: vOverview, waitlist: vWaitlist, clients: vClients, products: vProducts, faq: vFaq, settings: vSettings, team: vTeam, inbox: vInbox, emails: vEmails, activity: vActivity, news: vNews, testimonials: vTestimonials, outreach: vOutreach }[state.view];
   $('#pane').innerHTML = v();
   if (state.view === 'waitlist') renderWlRows();
   if (state.view === 'emails') updateEmCount();
@@ -682,7 +696,7 @@ function vWaitlist() {
     ${isOwner() ? '' : ownerOnly("delete someone's personal data")}
     <form class="panel" id="f-erase" novalidate${isOwner() ? '' : ' hidden'}>
       <h3>Delete someone's data</h3>
-      <p class="hint">If a person asks Revanics to delete their personal data (Kenya Data Protection Act), enter their email. It permanently removes them from the waitlist and the inbox, and the request is recorded in Activity.</p>
+      <p class="hint">If a person asks Revanics to delete their personal data (Kenya Data Protection Act), enter their email. It permanently removes them from the waitlist, the inbox and outreach, and the request is recorded in Activity.</p>
       <div class="tools" style="margin:14px 0 0"><input id="er-email" type="email" placeholder="their@email.com" aria-label="Email of the person" style="max-width:340px"><button class="btn danger sm" type="submit">Delete their data</button></div>
     </form>`;
 }
@@ -1343,6 +1357,312 @@ async function mailerCall(body) {
   throw new Error(msg);
 }
 
+/* ---------------- Outreach ---------------- */
+const OR_STATUSES = [['to_contact', 'To contact'], ['contacted', 'Contacted'], ['replied', 'Replied'], ['interested', 'Interested'],
+  ['pilot', 'Pilot requested'], ['not_interested', 'Not interested'], ['do_not_contact', 'Do not contact']];
+const OR_SOURCES = [['met', 'I know or met them'], ['public', 'Public company address (info@…)'], ['online', 'Named person found online'], ['third_party', "List from someone else"]];
+const SECTORS = ['Law firm', 'Bank', 'Microfinance / SACCO', 'Fintech', 'Telco', 'Enterprise', 'Government', 'Other'];
+const orLabel = (k) => (OR_STATUSES.find(([x]) => x === k) || [, k])[1];
+const todayKey = () => dayKey(Date.now());
+const orDue = () => state.outreach.filter((c) => c.follow_up_on && c.follow_up_on <= todayKey() && ['contacted', 'replied', 'interested'].includes(c.status));
+
+async function loadOutreach() {
+  const [c, t, l] = await Promise.all([
+    sb.from('outreach_contacts').select('*').order('created_at', { ascending: false }).range(0, 9999),
+    sb.from('outreach_templates').select('*').order('sort_order', { ascending: true }),
+    sb.from('outreach_log').select('*').order('at', { ascending: false }).range(0, 9999),
+  ]);
+  state.errors.outreach = c.error || null;
+  state.outreach = c.data || [];
+  state.orTemplates = t.data || [];
+  state.orLog = {};
+  (l.data || []).forEach((x) => (state.orLog[x.contact_id] ||= []).push(x));
+}
+
+function orFiltered() {
+  const q = state.orQuery.trim().toLowerCase(), due = new Set(orDue().map((c) => c.id));
+  return state.outreach.filter((c) =>
+    (state.orStatus === 'all' || (state.orStatus === 'active' ? !['not_interested', 'do_not_contact'].includes(c.status) : c.status === state.orStatus)) &&
+    (state.orProduct === 'all' || (c.product || 'none') === state.orProduct) &&
+    (state.orSource === 'all' || c.source === state.orSource) &&
+    (!state.orDue || due.has(c.id)) &&
+    (!q || [c.organisation, c.contact_name, c.email, c.role, c.notes].some((v) => (v || '').toLowerCase().includes(q))));
+}
+
+// fills {placeholders} in a template for one contact
+function fillTpl(text, c, tpl) {
+  const key = (c.product && c.product !== 'general' ? c.product : null) || tpl?.product || 'legalops';
+  const prod = state.products.find((p) => p.key === key);
+  const first = (c.contact_name || '').trim().split(/\s+/)[0] || '';
+  const launch = state.settings?.launch_at ? new Date(state.settings.launch_at).toLocaleDateString('en-GB', { timeZone: TZ, day: 'numeric', month: 'long', year: 'numeric' }) : 'our launch';
+  const vals = {
+    greeting: first ? `Hi ${first}` : `Hello ${c.organisation} team`,
+    first_name: first || 'there',
+    organisation: c.organisation,
+    product_name: prod?.title || PRODUCT_NAMES[key] || 'our platform',
+    product_link: `${location.origin}/products/${key}`,
+    pilot_link: `${location.origin}/?pilot=${key}#press`,
+    my_name: state.me?.name || '',
+    launch_date: launch,
+  };
+  return String(text || '').replace(/\{(\w+)\}/g, (m, k) => (k in vals ? vals[k] : m));
+}
+function gmailUrl(to, subject, body) {
+  const acct = state.orGmail.trim();
+  return `https://mail.google.com/mail/?${acct ? `authuser=${encodeURIComponent(acct)}&` : ''}view=cm&fs=1&to=${encodeURIComponent(to)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+}
+
+function vOutreach() {
+  const warn = state.errors.outreach ? (missingTable(state.errors.outreach)
+    ? `<div class="flash">Outreach isn't set up yet. Run <code>supabase-outreach.sql</code> in Supabase → SQL Editor, then reload.</div>`
+    : `<div class="flash bad">Couldn't load outreach: ${esc(state.errors.outreach.message)}</div>`) : '';
+  const tab = (k, l) => `<button type="button" role="tab" data-act="or-tab" data-tab="${k}" aria-selected="${state.orTab === k}">${l}</button>`;
+  const due = orDue().length;
+  return `
+    <p class="kicker">Outreach</p>
+    <h1>Pilot outreach</h1>
+    <p class="lead">Invite companies and firms to pilot. Each email opens ready-written in your Gmail, where you check it and press Send. Replies arrive in your Gmail. Keep every email personal, and mark anyone who says no as "Do not contact".</p>
+    ${warn}
+    <div class="tools">
+      <label for="or-gmail" style="margin:0">Send from Gmail account</label>
+      <input id="or-gmail" type="email" placeholder="you@gmail.com (optional)" value="${esc(state.orGmail)}" style="max-width:280px">
+      <span class="muted" style="font-size:12.5px">Picks the right account if you're signed in to several. Saved on this computer only.</span>
+    </div>
+    <div class="tabs" role="tablist">${tab('contacts', `Contacts (${state.outreach.length})${due ? ` · <span class="duepill">${due} due</span>` : ''}`)}${tab('templates', `Templates (${state.orTemplates.length})`)}${tab('import', 'Import')}</div>
+    ${state.orTab === 'templates' ? orTemplatesTab() : state.orTab === 'import' ? orImportTab() : orContactsTab()}`;
+}
+
+function orContactsTab() {
+  const open = state.orOpen ? state.outreach.find((c) => c.id === state.orOpen) : null;
+  const rows = orFiltered(), today = todayKey();
+  return `
+    ${open ? orPanel(open) : ''}
+    <div class="tools">
+      <input id="or-q" type="search" placeholder="Search organisation, name, email, notes…" value="${esc(state.orQuery)}" aria-label="Search contacts">
+      <select id="or-s" aria-label="Status"><option value="active"${state.orStatus === 'active' ? ' selected' : ''}>Active</option>${OR_STATUSES.map(([k, l]) => `<option value="${k}"${state.orStatus === k ? ' selected' : ''}>${l}</option>`).join('')}<option value="all"${state.orStatus === 'all' ? ' selected' : ''}>All</option></select>
+      <select id="or-p" aria-label="Product"><option value="all">Any product</option>${Object.entries(PRODUCT_NAMES).map(([k, l]) => `<option value="${k}"${state.orProduct === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <select id="or-src" aria-label="Source"><option value="all">Any source</option>${OR_SOURCES.map(([k, l]) => `<option value="${k}"${state.orSource === k ? ' selected' : ''}>${l}</option>`).join('')}</select>
+      <label class="chk" style="margin:0"><input type="checkbox" id="or-due"${state.orDue ? ' checked' : ''}> Follow-ups due</label>
+      <span class="muted" style="font-size:13px">${rows.length} shown</span>
+    </div>
+    <div class="tblwrap">${rows.length ? `<table class="tbl stack"><thead><tr><th>Organisation</th><th>Email</th><th>Product</th><th>Status</th><th>Last contact</th><th>Follow up</th><th></th></tr></thead><tbody>
+      ${rows.map((c) => `<tr>
+        <td data-l="Organisation"><b>${esc(c.organisation)}</b>${c.contact_name || c.role ? `<br><span class="muted" style="font-size:13px">${esc([c.contact_name, c.role].filter(Boolean).join(', '))}</span>` : ''}${c.source === 'third_party' ? ' <span class="pill warn" title="From someone else’s list">3rd-party list</span>' : ''}</td>
+        <td data-l="Email">${esc(c.email)}</td>
+        <td data-l="Product">${esc(PRODUCT_NAMES[c.product] || '—')}</td>
+        <td data-l="Status"><select data-act="or-status" data-id="${c.id}" aria-label="Status for ${esc(c.organisation)}">${OR_STATUSES.map(([k, l]) => `<option value="${k}"${c.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></td>
+        <td data-l="Last contact" class="muted">${c.last_contacted_at ? esc(fmtDate(c.last_contacted_at, false)) : '—'}</td>
+        <td data-l="Follow up">${c.follow_up_on ? `<span class="${c.follow_up_on <= today && ['contacted', 'replied', 'interested'].includes(c.status) ? 'duepill' : 'muted'}">${esc(fmtDate(c.follow_up_on + 'T09:00:00+03:00', false))}</span>` : '<span class="muted">—</span>'}</td>
+        <td class="n"><button class="btn ${c.status === 'to_contact' ? '' : 'ghost '}sm" type="button" data-act="or-open" data-id="${c.id}">${c.status === 'do_not_contact' ? 'View' : c.status === 'to_contact' ? 'Write email' : 'Open'}</button></td>
+      </tr>`).join('')}</tbody></table>` : `<p class="empty">${state.outreach.length ? 'No contacts match these filters.' : 'No contacts yet. Add one below or use Import.'}</p>`}</div>
+
+    <h2>Add a contact</h2>
+    <form class="panel" id="f-or-add" novalidate>
+      <div class="g2">
+        <div><label for="oa-org" style="margin-top:0">Organisation *</label><input id="oa-org" maxlength="200" required placeholder="e.g. Njeri & Co Advocates"></div>
+        <div><label for="oa-email" style="margin-top:0">Email *</label><input id="oa-email" type="email" maxlength="254" required placeholder="info@firm.co.ke"></div>
+        <div><label for="oa-name">Contact name</label><input id="oa-name" maxlength="200" placeholder="Leave empty for a general address"></div>
+        <div><label for="oa-role">Role</label><input id="oa-role" maxlength="200" placeholder="e.g. Managing Partner"></div>
+        <div><label for="oa-sector">Sector</label><select id="oa-sector"><option value="">—</option>${SECTORS.map((x) => `<option>${x}</option>`).join('')}</select></div>
+        <div><label for="oa-product">Product to pitch</label><select id="oa-product"><option value="">—</option>${Object.entries(PRODUCT_NAMES).filter(([k]) => k !== 'general').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+        <div><label for="oa-source">How you got this address *</label><select id="oa-source">${OR_SOURCES.map(([k, l]) => `<option value="${k}"${k === 'public' ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+        <div><label for="oa-src-note">Where exactly (optional)</label><input id="oa-src-note" maxlength="200" placeholder="e.g. LSK event, 3 Dec · firm website contact page"></div>
+      </div>
+      <label for="oa-notes">Notes</label><textarea id="oa-notes" rows="2" style="min-height:52px"></textarea>
+      <div class="acts"><button class="btn" type="submit">Add contact</button></div>
+    </form>`;
+}
+
+function orPanel(c) {
+  const log = state.orLog[c.id] || [];
+  const blocked = c.status === 'do_not_contact';
+  const cmp = state.orCompose && state.orCompose.id === c.id ? state.orCompose : null;
+  const tpls = state.orTemplates;
+  return `<div class="panel" style="border-color:rgba(34,211,238,.35)">
+    <div class="faqhead">
+      <div><h3 style="font-size:20px">${esc(c.organisation)}</h3>
+        <span class="muted" style="font-size:13.5px">${esc([c.contact_name, c.role, c.sector].filter(Boolean).join(' · '))}${c.contact_name || c.role || c.sector ? ' · ' : ''}${esc(c.email)}</span></div>
+      <button class="lnk plain" type="button" data-act="or-close">Close ✕</button>
+    </div>
+    <p class="hint" style="margin-top:8px">Source: ${esc((OR_SOURCES.find(([k]) => k === c.source) || [, c.source])[1])}${c.source_note ? ` (${esc(c.source_note)})` : ''}. Added ${esc(fmtDate(c.created_at, false))}${c.created_by ? ` by ${esc(c.created_by)}` : ''}.</p>
+    ${c.source === 'third_party' ? `<div class="flash" style="margin:12px 0 0">This address came from someone else's list. Kenya's Data Protection Act generally requires a person's consent before you use their details for marketing, so check with a lawyer before emailing contacts from bought or shared lists.</div>` : ''}
+    <div class="g2" style="margin-top:4px">
+      <div><label for="op-status">Status</label><select id="op-status" data-act="or-status" data-id="${c.id}">${OR_STATUSES.map(([k, l]) => `<option value="${k}"${c.status === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label for="op-follow">Follow up on</label><input id="op-follow" type="date" data-act="or-follow" data-id="${c.id}" value="${esc(c.follow_up_on || '')}"></div>
+    </div>
+
+    ${blocked ? `<div class="flash bad" style="margin-top:16px">Marked "Do not contact". Emails to ${esc(c.email)} are blocked here. Keep it this way if they asked not to be contacted.</div>` : `
+    <h2 style="margin-top:26px">Write an email</h2>
+    <div class="g2">
+      <div><label for="op-tpl" style="margin-top:0">Start from a template</label><select id="op-tpl" data-act="or-tpl" data-id="${c.id}"><option value="">Choose…</option>${tpls.map((t) => `<option value="${t.id}"${cmp?.tpl === t.id ? ' selected' : ''}>${esc(t.name)}</option>`).join('')}</select></div>
+    </div>
+    <label for="op-subj">Subject</label><input id="op-subj" data-cmp="subject" value="${esc(cmp?.subject || '')}" placeholder="Choose a template or write your own">
+    <label for="op-body">Message</label><textarea id="op-body" data-cmp="body" rows="12">${esc(cmp?.body || '')}</textarea>
+    <p class="hint">Edit freely before sending: a line about why you're writing to this firm in particular makes a big difference.</p>
+    <div class="acts">
+      <button class="btn" type="button" data-act="or-gmail" data-id="${c.id}">Open in Gmail</button>
+      <button class="btn ghost sm" type="button" data-act="or-mailto" data-id="${c.id}">Use my email app</button>
+      <button class="lnk plain" type="button" data-act="or-copy">Copy text</button>
+    </div>
+    ${state.orAsk ? `<div class="sentq"><span>Did you send it from Gmail?</span><button class="btn sm" type="button" data-act="or-sent" data-id="${c.id}">Yes, mark as sent</button><button class="btn ghost sm" type="button" data-act="or-notsent">Not yet</button></div>` : ''}`}
+
+    <h2 style="margin-top:26px">Log a call, meeting or note</h2>
+    <div class="tools" style="align-items:flex-start">
+      <select id="op-kind" aria-label="Type" style="width:auto"><option value="call">Call</option><option value="meeting">Meeting</option><option value="note">Note</option><option value="email">Email (sent elsewhere)</option></select>
+      <textarea id="op-note" rows="2" style="min-height:44px;flex:1;min-width:220px" placeholder="e.g. Spoke to the office manager; call back after 15 Jan"></textarea>
+      <button class="btn ghost sm" type="button" data-act="or-log" data-id="${c.id}">Save</button>
+    </div>
+
+    <h2 style="margin-top:22px">History</h2>
+    ${log.length ? `<ul class="hist">${log.map((h) => `<li><div class="h"><span class="pill${h.kind === 'email' ? ' on' : ''}">${esc(h.kind)}</span><span>${esc(fmtDate(h.at))}</span><span>${esc(h.by_name || h.by_email || '')}</span></div>
+      ${h.subject ? `<div style="font-weight:600;margin-top:6px">${esc(h.subject)}</div>` : ''}${h.body ? `<div class="b">${esc(h.body)}</div>` : ''}</li>`).join('')}</ul>` : '<p class="muted" style="font-size:13.5px">Nothing yet.</p>'}
+
+    <details class="pop"><summary>Edit details</summary>
+      <form id="f-or-edit" data-id="${c.id}" novalidate>
+        <div class="g2">
+          <div><label for="oe-org">Organisation</label><input id="oe-org" value="${esc(c.organisation)}"></div>
+          <div><label for="oe-email">Email</label><input id="oe-email" type="email" value="${esc(c.email)}"></div>
+          <div><label for="oe-name">Contact name</label><input id="oe-name" value="${esc(c.contact_name || '')}"></div>
+          <div><label for="oe-role">Role</label><input id="oe-role" value="${esc(c.role || '')}"></div>
+          <div><label for="oe-sector">Sector</label><select id="oe-sector"><option value="">—</option>${SECTORS.map((x) => `<option${c.sector === x ? ' selected' : ''}>${x}</option>`).join('')}</select></div>
+          <div><label for="oe-product">Product to pitch</label><select id="oe-product"><option value="">—</option>${Object.entries(PRODUCT_NAMES).filter(([k]) => k !== 'general').map(([k, l]) => `<option value="${k}"${c.product === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div><label for="oe-source">How you got this address</label><select id="oe-source">${OR_SOURCES.map(([k, l]) => `<option value="${k}"${c.source === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+          <div><label for="oe-src-note">Where exactly</label><input id="oe-src-note" value="${esc(c.source_note || '')}"></div>
+        </div>
+        <label for="oe-notes">Notes</label><textarea id="oe-notes" rows="3">${esc(c.notes || '')}</textarea>
+        <div class="acts"><button class="btn sm" type="submit">Save details</button>${isOwner() ? `<span class="sp"></span><button class="lnk danger" type="button" data-act="or-del" data-id="${c.id}">Delete contact</button>` : ''}</div>
+      </form>
+    </details>
+  </div>`;
+}
+
+function orTemplatesTab() {
+  const t = state.orEditTpl && state.orEditTpl !== 'new' ? state.orTemplates.find((x) => x.id === state.orEditTpl) : null;
+  const f = t || { name: '', product: '', subject: '', body: '' };
+  return `
+    <div class="tblwrap">${state.orTemplates.length ? `<table class="tbl stack"><thead><tr><th>Template</th><th>Product</th><th>Subject</th><th></th></tr></thead><tbody>
+      ${state.orTemplates.map((x) => `<tr><td data-l="Template"><b>${esc(x.name)}</b></td><td data-l="Product">${esc(PRODUCT_NAMES[x.product] || 'Any')}</td><td data-l="Subject" class="muted">${esc(x.subject)}</td>
+        <td class="n"><button class="lnk" type="button" data-act="ot-edit" data-id="${x.id}">Edit</button> &nbsp; <button class="lnk danger" type="button" data-act="ot-del" data-id="${x.id}">Delete</button></td></tr>`).join('')}
+      </tbody></table>` : '<p class="empty">No templates yet.</p>'}</div>
+    <h2>${t ? `Edit "${esc(t.name)}"` : 'New template'}</h2>
+    <form class="panel" id="f-or-tpl" novalidate>
+      <div class="g2">
+        <div><label for="ot-name" style="margin-top:0">Template name</label><input id="ot-name" maxlength="120" value="${esc(f.name)}" placeholder="e.g. NexusLink – banks"></div>
+        <div><label for="ot-product" style="margin-top:0">Product (for links, if the contact has none)</label><select id="ot-product"><option value="">Any</option>${Object.entries(PRODUCT_NAMES).filter(([k]) => k !== 'general').map(([k, l]) => `<option value="${k}"${f.product === k ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      </div>
+      <label for="ot-subj">Subject</label><input id="ot-subj" maxlength="200" value="${esc(f.subject)}">
+      <label for="ot-body">Message</label><textarea id="ot-body" rows="12">${esc(f.body)}</textarea>
+      <p class="hint">Placeholders: <code>{greeting}</code> (Hi Grace / Hello Njeri &amp; Co team) · <code>{first_name}</code> · <code>{organisation}</code> · <code>{product_name}</code> · <code>{product_link}</code> · <code>{pilot_link}</code> · <code>{my_name}</code> · <code>{launch_date}</code>. Always say who you are, and end with an easy way to opt out, as the starter templates do.</p>
+      <div class="acts"><button class="btn" type="submit">${t ? 'Save template' : 'Add template'}</button>${t ? '<button class="btn ghost" type="button" data-act="ot-cancel">Cancel</button>' : ''}</div>
+    </form>`;
+}
+
+// ---- import from a spreadsheet (CSV)
+function parseCsv(text) {
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"') q = true;
+    else if (ch === ',' || ch === ';' || ch === '\t') { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map((r) => r.map((x) => x.trim())).filter((r) => r.some(Boolean));
+}
+function analyseImport(text) {
+  const rows = parseCsv(text || '');
+  if (!rows.length) return null;
+  const head = rows[0].map((h) => h.toLowerCase());
+  const find = (...names) => head.findIndex((h) => names.some((n) => h.includes(n)));
+  let cols = { org: find('organisation', 'organization', 'company', 'firm', 'org'), name: find('contact', 'name'), email: find('email', 'e-mail'), role: find('role', 'title', 'position'), sector: find('sector', 'industry') };
+  let body = rows.slice(1);
+  if (cols.email < 0) { cols = { org: 0, name: 1, email: 2, role: 3, sector: -1 }; body = rows; } // no header row: organisation, name, email, role
+  if (cols.name === cols.org) cols.name = -1;
+  const existing = new Set(state.outreach.map((c) => c.email.toLowerCase()));
+  const seen = new Set(), out = { add: [], dup: 0, bad: 0, blocked: 0 };
+  const blocked = new Set(state.outreach.filter((c) => c.status === 'do_not_contact').map((c) => c.email.toLowerCase()));
+  for (const r of body) {
+    const email = (r[cols.email] || '').toLowerCase();
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { out.bad++; continue; }
+    if (blocked.has(email)) { out.blocked++; continue; }
+    if (existing.has(email) || seen.has(email)) { out.dup++; continue; }
+    seen.add(email);
+    out.add.push({ organisation: (cols.org >= 0 && r[cols.org]) || email.split('@')[1], contact_name: cols.name >= 0 ? r[cols.name] || null : null,
+      email, role: cols.role >= 0 ? r[cols.role] || null : null, sector: cols.sector >= 0 ? r[cols.sector] || null : null });
+  }
+  return out;
+}
+function orImportTab() {
+  const a = state.orImport;
+  return `<form class="panel" id="f-or-import" novalidate>
+    <h3>Import contacts from a spreadsheet</h3>
+    <p class="hint">In Excel or Google Sheets, keep columns like <b>Organisation, Contact name, Email, Role</b> (a header row helps), then File → Download → CSV. Choose the file or paste the rows below. Duplicates and anyone marked "Do not contact" are skipped.</p>
+    <label for="oi-file">CSV file</label><input id="oi-file" type="file" accept=".csv,text/csv,text/plain">
+    <label for="oi-text">Or paste here</label><textarea id="oi-text" rows="7" placeholder="Organisation,Contact name,Email,Role&#10;Njeri & Co Advocates,,info@njerico.co.ke,&#10;Kamau Bank,Jane Wanjiru,jane@kamaubank.co.ke,Head of Digital"></textarea>
+    <div class="g2">
+      <div><label for="oi-source">How you got these addresses *</label><select id="oi-source">${OR_SOURCES.map(([k, l]) => `<option value="${k}"${k === 'public' ? ' selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div><label for="oi-src-note">Where exactly (optional)</label><input id="oi-src-note" placeholder="e.g. firm websites, Dec 2026"></div>
+      <div><label for="oi-product">Product to pitch</label><select id="oi-product"><option value="">—</option>${Object.entries(PRODUCT_NAMES).filter(([k]) => k !== 'general').map(([k, l]) => `<option value="${k}">${l}</option>`).join('')}</select></div>
+      <div><label for="oi-sector">Sector (if not in the file)</label><select id="oi-sector"><option value="">—</option>${SECTORS.map((x) => `<option>${x}</option>`).join('')}</select></div>
+    </div>
+    <div class="acts"><button class="btn ghost" type="button" data-act="oi-check">Check</button>${a && a.add.length ? `<button class="btn" type="submit">Import ${a.add.length} contact${a.add.length === 1 ? '' : 's'}</button>` : ''}</div>
+    ${a ? `<p class="hint" id="oi-result">${a.add.length} new · ${a.dup} already added · ${a.blocked} on do-not-contact · ${a.bad} without a valid email</p>` : ''}
+  </form>`;
+}
+
+async function orAddContact(btn) {
+  const v = (id) => $(id).value.trim();
+  const row = { organisation: v('#oa-org'), email: v('#oa-email').toLowerCase(), contact_name: v('#oa-name') || null, role: v('#oa-role') || null,
+    sector: v('#oa-sector') || null, product: v('#oa-product') || null, source: v('#oa-source'), source_note: v('#oa-src-note') || null,
+    notes: v('#oa-notes') || null, created_by: state.user.email };
+  if (!row.organisation) return toast('Add the organisation.', 'bad');
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return toast('Add a valid email address.', 'bad');
+  busy(btn, true);
+  const { data, error } = await sb.from('outreach_contacts').insert(row).select().single();
+  if (error) { busy(btn, false); return fail(error.code === '23505' ? 'That email is already in your contacts' : 'Could not add the contact', error.code === '23505' ? 'search for it above' : error); }
+  toast(`${row.organisation} added`);
+  await loadOutreach(); state.orOpen = data?.id || null; state.orCompose = null; state.orAsk = false; render(); window.scrollTo(0, 0);
+}
+async function orSaveEdit(f, btn) {
+  const v = (id) => $(id).value.trim();
+  const row = { organisation: v('#oe-org'), email: v('#oe-email').toLowerCase(), contact_name: v('#oe-name') || null, role: v('#oe-role') || null,
+    sector: v('#oe-sector') || null, product: v('#oe-product') || null, source: v('#oe-source'), source_note: v('#oe-src-note') || null, notes: v('#oe-notes') || null };
+  if (!row.organisation || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(row.email)) return toast('Organisation and a valid email are needed.', 'bad');
+  busy(btn, true);
+  const { error } = await sb.from('outreach_contacts').update(row).eq('id', f.dataset.id);
+  if (error) { busy(btn, false); return fail('Could not save', error); }
+  toast('Details saved'); await loadOutreach(); render();
+}
+async function orSaveTemplate(btn) {
+  const t = state.orEditTpl && state.orEditTpl !== 'new' ? state.orTemplates.find((x) => x.id === state.orEditTpl) : null;
+  const row = { name: $('#ot-name').value.trim(), product: $('#ot-product').value || null, subject: $('#ot-subj').value.trim(), body: $('#ot-body').value.replace(/\s+$/, '') };
+  if (!row.name || !row.subject || !row.body) return toast('Give the template a name, subject and message.', 'bad');
+  busy(btn, true);
+  if (!t) row.sort_order = state.orTemplates.reduce((m, x) => Math.max(m, x.sort_order || 0), 0) + 1;
+  const { error } = t ? await sb.from('outreach_templates').update(row).eq('id', t.id) : await sb.from('outreach_templates').insert(row);
+  if (error) { busy(btn, false); return fail('Could not save the template', error); }
+  toast(t ? 'Template saved' : 'Template added'); state.orEditTpl = null; await loadOutreach(); render();
+}
+async function orImport(btn) {
+  const a = state.orImport;
+  if (!a || !a.add.length) return;
+  const extra = { source: $('#oi-source').value, source_note: $('#oi-src-note').value.trim() || null, product: $('#oi-product').value || null, created_by: state.user.email };
+  const sector = $('#oi-sector').value || null;
+  if (extra.source === 'third_party' && !confirm("These addresses came from someone else's list. Kenya's Data Protection Act generally requires consent before marketing to people, and emailing such lists can lead to complaints. Import anyway?")) return;
+  busy(btn, true, 'Importing…');
+  let added = 0;
+  for (let i = 0; i < a.add.length; i += 200) {
+    const chunk = a.add.slice(i, i + 200).map((r) => ({ ...r, ...extra, sector: r.sector || sector }));
+    const { error } = await sb.from('outreach_contacts').insert(chunk);
+    if (error) { busy(btn, false); fail(`Stopped after ${added} contacts`, error); break; }
+    added += chunk.length;
+  }
+  state.orImport = null; await loadOutreach(); state.orTab = 'contacts'; state.orStatus = 'to_contact'; render();
+  if (added) toast(`Imported ${added} contact${added === 1 ? '' : 's'}`);
+}
+
 /* ---------------- Testimonials ---------------- */
 function vTestimonials() {
   const list = state.testimonials;
@@ -1590,6 +1910,73 @@ pane.addEventListener('click', async (e) => {
   }
 
   if (act === 'inq-refresh') { busy(b, true, 'Refreshing…'); await loadInquiries(); render(); toast('Inbox refreshed'); }
+  if (act === 'or-tab') { state.orTab = b.dataset.tab; render(); }
+  if (act === 'or-open') { state.orOpen = id; state.orCompose = null; state.orAsk = false; render(); window.scrollTo(0, 0); }
+  if (act === 'or-close') { state.orOpen = null; state.orCompose = null; state.orAsk = false; render(); }
+  if (act === 'or-gmail' || act === 'or-mailto') {
+    const c = state.outreach.find((x) => x.id === id);
+    const subject = $('#op-subj').value.trim(), body = $('#op-body').value;
+    if (!c || c.status === 'do_not_contact') return;
+    if (!subject || !body.trim()) return toast('Write a subject and message first (or choose a template).', 'bad');
+    if (/\{(greeting|first_name|organisation|product_name|product_link|pilot_link|my_name|launch_date)\}/.test(subject + body)) return toast('Some {placeholders} are still in the text. Choose the template again or edit them out.', 'bad');
+    state.orCompose = { ...(state.orCompose || {}), id, subject, body };
+    if (act === 'or-gmail') window.open(gmailUrl(c.email, subject, body), '_blank', 'noopener');
+    else location.href = `mailto:${encodeURIComponent(c.email)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    state.orAsk = true; render();
+  }
+  if (act === 'or-copy') {
+    const text = `Subject: ${$('#op-subj').value}\n\n${$('#op-body').value}`;
+    try { await navigator.clipboard.writeText(text); toast('Email copied'); } catch { prompt('Copy the email:', text); }
+  }
+  if (act === 'or-notsent') { state.orAsk = false; render(); }
+  if (act === 'or-sent') {
+    const c = state.outreach.find((x) => x.id === id);
+    if (!c) return;
+    busy(b, true);
+    const cmp = state.orCompose || {};
+    const { error } = await sb.from('outreach_log').insert({ contact_id: id, kind: 'email', subject: cmp.subject, body: cmp.body, by_email: state.user.email, by_name: state.me?.name || null });
+    if (error) { busy(b, false); return fail('Could not record it', error); }
+    const follow = new Date(Date.now() + 7 * 864e5);
+    const upd = { last_contacted_at: new Date().toISOString(), status: c.status === 'to_contact' ? 'contacted' : c.status };
+    if (!c.follow_up_on || c.follow_up_on <= todayKey()) upd.follow_up_on = dayKey(follow);
+    await sb.from('outreach_contacts').update(upd).eq('id', id);
+    state.orCompose = null; state.orAsk = false;
+    await loadOutreach(); render();
+    toast(`Recorded. Follow-up set for ${fmtDate(dayKey(follow) + 'T09:00:00+03:00', false)}`);
+  }
+  if (act === 'or-log') {
+    const text = $('#op-note').value.trim();
+    if (!text) return toast('Write what happened first.', 'bad');
+    busy(b, true);
+    const kind = $('#op-kind').value;
+    const { error } = await sb.from('outreach_log').insert({ contact_id: id, kind, body: text, by_email: state.user.email, by_name: state.me?.name || null });
+    if (error) { busy(b, false); return fail('Could not save', error); }
+    if (kind !== 'note') await sb.from('outreach_contacts').update({ last_contacted_at: new Date().toISOString() }).eq('id', id);
+    await loadOutreach(); render(); toast('Saved to history');
+  }
+  if (act === 'or-del') {
+    const c = state.outreach.find((x) => x.id === id);
+    if (!c || !confirm(`Delete ${c.organisation} (${c.email}) and its history? To stop contacting them but keep a record, set "Do not contact" instead.`)) return;
+    const { error } = await sb.from('outreach_contacts').delete().eq('id', id);
+    if (error) return fail('Could not delete', error);
+    state.orOpen = null; await loadOutreach(); render(); toast('Contact deleted');
+  }
+  if (act === 'ot-edit') { state.orEditTpl = id; render(); $('#ot-name').focus(); }
+  if (act === 'ot-cancel') { state.orEditTpl = null; render(); }
+  if (act === 'ot-del') {
+    const t = state.orTemplates.find((x) => x.id === id);
+    if (!t || !confirm(`Delete the template "${t.name}"?`)) return;
+    const { error } = await sb.from('outreach_templates').delete().eq('id', id);
+    if (error) return fail('Could not delete', error);
+    await loadOutreach(); render(); toast('Template deleted');
+  }
+  if (act === 'oi-check') {
+    state.orImport = analyseImport($('#oi-text').value);
+    const keep = { text: $('#oi-text').value, source: $('#oi-source').value, note: $('#oi-src-note').value, product: $('#oi-product').value, sector: $('#oi-sector').value };
+    render();
+    $('#oi-text').value = keep.text; $('#oi-source').value = keep.source; $('#oi-src-note').value = keep.note; $('#oi-product').value = keep.product; $('#oi-sector').value = keep.sector;
+    if (!state.orImport) toast('Paste some rows or choose a CSV file first.', 'bad');
+  }
   if (act === 'mfa-start') { busy(b, true, 'Preparing…'); await startMfaSetup(false); render(); $('#mfa-panel-code')?.focus(); }
   if (act === 'mfa-cancel') {
     if (state.mfaSetup) await sb.auth.mfa.unenroll({ factorId: state.mfaSetup.id });
@@ -1775,6 +2162,35 @@ pane.addEventListener('change', async (e) => {
     const q = state.inquiries.find((x) => x.id === t.dataset.id); if (q) q.status = t.value;
     toast(`Marked as ${t.value}`); render();
   }
+  if (t.id === 'or-s') { state.orStatus = t.value; render(); }
+  if (t.id === 'or-p') { state.orProduct = t.value; render(); }
+  if (t.id === 'or-src') { state.orSource = t.value; render(); }
+  if (t.id === 'or-due') { state.orDue = t.checked; render(); }
+  if (t.id === 'or-gmail') { state.orGmail = t.value.trim(); try { localStorage.setItem('rv_outreach_gmail', state.orGmail); } catch {} toast('Saved on this computer'); }
+  if (t.dataset.act === 'or-status') {
+    const id = t.dataset.id, status = t.value;
+    if (status === 'do_not_contact' && !confirm('Mark as "Do not contact"? Emails to this address will be blocked in Outreach.')) { render(); return; }
+    const upd = { status };
+    if (['not_interested', 'do_not_contact', 'pilot'].includes(status)) upd.follow_up_on = null;
+    const { error } = await sb.from('outreach_contacts').update(upd).eq('id', id);
+    if (error) return fail('Could not change status', error);
+    await loadOutreach(); render(); toast(`Status: ${orLabel(status)}`);
+  }
+  if (t.dataset.act === 'or-follow') {
+    const { error } = await sb.from('outreach_contacts').update({ follow_up_on: t.value || null }).eq('id', t.dataset.id);
+    if (error) return fail('Could not save', error);
+    await loadOutreach(); renderRail(); toast(t.value ? 'Follow-up date saved' : 'Follow-up cleared');
+  }
+  if (t.dataset.act === 'or-tpl') {
+    const c = state.outreach.find((x) => x.id === t.dataset.id), tpl = state.orTemplates.find((x) => x.id === t.value);
+    if (!c || !tpl) return;
+    state.orCompose = { id: c.id, tpl: tpl.id, subject: fillTpl(tpl.subject, c, tpl), body: fillTpl(tpl.body, c, tpl) };
+    $('#op-subj').value = state.orCompose.subject; $('#op-body').value = state.orCompose.body;
+  }
+  if (t.id === 'oi-file' && t.files[0]) {
+    const text = await t.files[0].text(); $('#oi-text').value = text; t.value = '';
+    $('[data-act="oi-check"]').click();
+  }
   if (t.dataset.act === 'mfa-require') {
     const { error } = await sb.from('site_settings').update({ require_mfa: t.checked }).eq('id', 1);
     if (error) { t.checked = !t.checked; return toast(/two-step|owner/i.test(error.message) ? error.message : 'Could not change: ' + error.message, 'bad'); }
@@ -1826,6 +2242,8 @@ pane.addEventListener('input', (e) => {
   if (e.target.id === 'nw-slug') { state.newsSlugTouched = true; $('#nw-slug-show').textContent = slugify(e.target.value); }
   if (e.target.id === 'nw-title' && !state.newsSlugTouched) { const v = slugify(e.target.value); $('#nw-slug').value = v; $('#nw-slug-show').textContent = v; }
   if (e.target.id === 'nw-body' && state.newsPreview) updateNewsPreview();
+  if (e.target.id === 'or-q') { state.orQuery = e.target.value; const pos = e.target.selectionStart; render(); const q = $('#or-q'); q.focus(); q.setSelectionRange(pos, pos); }
+  if (e.target.dataset.cmp && state.orOpen) { state.orCompose = { ...(state.orCompose || { id: state.orOpen }), [e.target.dataset.cmp]: e.target.value }; }
   if (e.target.dataset.imgcap) { const im = (state.prodImages[e.target.dataset.imgcap] || [])[+e.target.dataset.i]; if (im) im.caption = e.target.value; }
   if (e.target.id === 'em-body') state.emBody = e.target.value;
 });
@@ -1840,6 +2258,10 @@ pane.addEventListener('submit', (e) => {
   else if (f.id === 'f-erase') eraseData(btn);
   else if (f.id === 'f-news') saveNews(btn);
   else if (f.id === 'f-testi') saveTestimonial(btn);
+  else if (f.id === 'f-or-add') orAddContact(btn);
+  else if (f.id === 'f-or-edit') orSaveEdit(f, btn);
+  else if (f.id === 'f-or-tpl') orSaveTemplate(btn);
+  else if (f.id === 'f-or-import') orImport(btn);
   else if (f.id === 'f-welcome') saveWelcome(btn);
   else if (f.dataset.faq) saveFaq(f, btn, false);
   else if (f.dataset.product) saveProduct(f, btn);
@@ -1854,9 +2276,9 @@ async function eraseData(btn) {
   busy(btn, false);
   if (error) return fail('Could not delete', error);
   await Promise.all([loadWaitlist(), loadInquiries()]); render();
-  const n = (data?.waitlist || 0) + (data?.enquiries || 0);
-  const w = data?.waitlist || 0, q = data?.enquiries || 0;
-  toast(n ? `Deleted ${w} waitlist ${w === 1 ? 'entry' : 'entries'} and ${q} ${q === 1 ? 'enquiry' : 'enquiries'}` : `Nothing was stored for ${email}`);
+  const w = data?.waitlist || 0, q = data?.enquiries || 0, o = data?.outreach || 0, n = w + q + o;
+  toast(n ? `Deleted ${w} waitlist ${w === 1 ? 'entry' : 'entries'}, ${q} ${q === 1 ? 'enquiry' : 'enquiries'} and ${o} outreach ${o === 1 ? 'contact' : 'contacts'}` : `Nothing was stored for ${email}`);
+  await loadOutreach(); render();
 }
 
 /* ---------------- start ---------------- */
